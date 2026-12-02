@@ -5,6 +5,21 @@ Versions du **template lui-même** — distinct du CHANGELOG d'un projet génér
 
 ## [Unreleased]
 
+## [1.8.3] — 2026-12-02
+
+La session aussi travaille dans un worktree du projet, sous `.claude/worktrees/<sujet>`, et y reste : la
+1.8.2 le disait pour les agents seulement. Vécu sur Optimum Alternance le 02/12/2026 : un worktree de session
+créé à côté du dépôt (`../<repo>--<sujet>`) ne gardait pas le `cd` de la session, et la ligne d'état restait
+sur le dossier principal et sa branche `main`. Aucune migration : `/upgrade-template` (ligne « La session dans
+son worktree » de `.claude/CLAUDE.md`).
+
+### Added — la session dans son worktree
+
+- `.claude/CLAUDE.md`, « Façon de travailler » : la session qui écrit sur une branche à elle crée son worktree
+  dans `.claude/worktrees/<sujet>` et y fait un `cd` ; un `cd` hors du projet (autre dépôt, scratchpad, dossier
+  mémoire) ramène la session à son dossier de lancement : sous-shell `( cd … && … )` ou `git -C` ; un autre
+  dépôt piloté depuis la session se travaille par des agents nommés, chacun dans un worktree de ce dépôt.
+
 ## [1.8.2] — 2026-11-19
 
 Les worktrees des agents vivent dans le projet, sous `.claude/worktrees/<nom>` (ignoré par git), et
