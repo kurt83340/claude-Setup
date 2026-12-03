@@ -166,6 +166,7 @@ TEMPLATE_MAINTENANCE = [
     "EXAMPLES/",                           # exemple rempli (acme) — référence, pas du projet
     "plugins/",                            # SOURCE des plugins stack → le projet les installe (marketplace)
     ".claude-plugin/",                     # manifeste marketplace → vit dans le repo template
+    "statusline/",                         # barre de statut → s'installe dans ~/.claude, pas dans un projet
     ".claude/skills/adopt-template/",      # bootstrap brownfield one-shot (exclusif avec init)
     ".claude/skills/init-from-template/",  # bootstrap one-shot — EN DERNIER (contient ce script)
 ]
@@ -187,6 +188,12 @@ def _is_template_owned(root: Path, rel: str) -> bool:
         return (root / "EXAMPLES" / "acme-sync-erp-notion-docs").exists()
     if rel in ("plugins/", ".claude-plugin/"):
         return (root / ".claude-plugin" / "marketplace.json").exists()
+    if rel == "statusline/":
+        t = root / "statusline" / "tickets.py"
+        try:
+            return t.exists() and "CLAUDE_STATUSLINE_CONFIG" in t.read_text(encoding="utf-8")
+        except Exception:
+            return False
     return True  # .claude/skills/{init,adopt}-* : noms spécifiques au template
 
 

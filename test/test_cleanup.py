@@ -219,6 +219,7 @@ def make_greenfield(tmp: Path) -> Path:
     write(root / "EXAMPLES" / "acme-sync-erp-notion-docs" / "_CLAUDE.md")
     write(root / "plugins" / "db-migration" / ".claude-plugin" / "plugin.json", "{}\n")
     write(root / ".claude-plugin" / "marketplace.json", "{}\n")
+    write(root / "statusline" / "tickets.py", 'ENV_CONFIG = "CLAUDE_STATUSLINE_CONFIG"\n')
     write(root / "workflows" / "README.md")
     return root
 
@@ -247,7 +248,7 @@ with tempfile.TemporaryDirectory() as td:
     g = make_greenfield(tmp)
     r = run(g, "--type", "python-app")
     ok("exit 0", r.returncode == 0)
-    for gone in (".github", "test", "EXAMPLES", "plugins", ".claude-plugin",
+    for gone in (".github", "test", "EXAMPLES", "plugins", ".claude-plugin", "statusline",
                  ".claude/skills/init-from-template", ".claude/skills/adopt-template",
                  "workflows", ".claude/docs/RUNBOOK.md"):
         ok(f"supprimé : {gone}", not (g / gone).exists())
@@ -288,12 +289,14 @@ with tempfile.TemporaryDirectory() as td:
     write(h / "test" / "test_app.py")                                  # pas test_hooks.py
     write(h / "plugins" / "monlib" / "util.py")                        # pas de marketplace.json
     write(h / "EXAMPLES" / "notes.md")                                 # pas d'acme
+    write(h / "statusline" / "tickets.py")                             # pas la barre du template
     r = run(h, "--type", "python-app")
     ok("exit 0", r.returncode == 0)
     ok("conservé : .github/ user", (h / ".github/workflows/deploy.yml").exists())
     ok("conservé : test/ user", (h / "test/test_app.py").exists())
     ok("conservé : plugins/ user", (h / "plugins/monlib/util.py").exists())
     ok("conservé : EXAMPLES/ user", (h / "EXAMPLES/notes.md").exists())
+    ok("conservé : statusline/ user", (h / "statusline/tickets.py").exists())
     ok("bootstrap quand même retiré (nom spécifique template)",
        not (h / ".claude/skills/init-from-template").exists())
 

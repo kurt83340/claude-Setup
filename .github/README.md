@@ -19,7 +19,7 @@ Base standard pour démarrer un projet (automatisation n8n, app Python, web app,
 
 ```bash
 rsync -av --exclude='/EXAMPLES/' --exclude='/test/' --exclude='/.github/' --exclude='/.git' \
-  --exclude='/plugins/' --exclude='/.claude-plugin/' \
+  --exclude='/plugins/' --exclude='/.claude-plugin/' --exclude='/statusline/' \
   ./ /chemin/vers/mon-projet/
 cd /chemin/vers/mon-projet
 claude   # puis, dans la session : /init-from-template
@@ -61,6 +61,10 @@ une init fraîche de la dernière version.
 - Vérification **live** des hooks dans de vraies sessions `claude -p` (manuelle, quelques appels
   haiku) : `python3 test/live-hooks-check.py` — à rejouer à chaque montée de Claude Code
 - Test agentique : [test/PROTOCOL-E2E.md](../test/PROTOCOL-E2E.md) + `python3 test/verify-e2e.py --root <jetable>`
+- **Garde-fou anti-fuite** (dépôt public) : `test/test_fuites.py`, en CI avec le secret `FUITES_MOTIFS` (motifs
+  propres à l'organisation, hors du dépôt). Sur le poste, avant chaque push : une fois par clone, depuis la racine du
+  clone principal (les worktrees partagent ses hooks), `ln -sf ../../test/hooks/pre-push .git/hooks/pre-push` ;
+  motifs du poste dans `~/.config/claude-setup/fuites.txt`.
 - **Publier une version** : bump `.claude/template-version` + entrée en tête de [CHANGELOG.md](CHANGELOG.md)
   (la CI vérifie l'égalité) → push sur `main` : la CI crée le tag `vX.Y.Z` (base de merge de
   `/upgrade-template` — sans tag, les projets de cette version se mettent à jour en mode prudent).

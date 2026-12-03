@@ -31,7 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 UPGRADE = ROOT / ".claude" / "skills" / "upgrade-template" / "scripts" / "upgrade.py"
 BUDGET = ROOT / ".claude" / "skills" / "doc-health" / "scripts" / "context-budget.py"
-EXCLUDE_TOP = {"EXAMPLES", "test", ".github", ".git", "plugins", ".claude-plugin"}
+EXCLUDE_TOP = {"EXAMPLES", "test", ".github", ".git", "plugins", ".claude-plugin", "statusline"}
 VARS = {
     "PROJECT_NAME": "Caisse Rapide", "CLIENT_NAME": "Boulangerie Martin",
     "PROJECT_FOLDER": "caisse-rapide", "NOM_DECIDEUR": "Sophie Martin",
