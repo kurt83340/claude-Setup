@@ -12,15 +12,15 @@ Exemples :
 ```
 feat(api): add service-layer client for the external API (DEMO-12)
 fix(client): handle 429 rate limit with exponential backoff
-docs(runbook): add rollback procedure
 ```
 
 ## Branches — une branche = un worktree (`.claude/worktrees/<nom>`) = un ticket
 
 - `main` : prod-ready, protégée ; le dossier principal y reste
 - Outil de tickets : `<type>/<CLE>-<00X>-<slug>` (`feature/DEMO-12-004-export-csv`), `<CLE>` = le ticket le plus fin
-  servi (en général une PR = un ticket), donc créé avant la branche ; la barre de statut du template la lit
-- Sans outil : `<type>/<00X>-<slug>` ; `<00X>-` pour une spec seulement ; branche d'un robot (synchro…) : sans clé
+  servi (en général une PR = un ticket), donc créé avant la branche ; la barre de statut du template la lit.
+  Sans outil de tickets : `<type>/<00X>-<slug>`
+- `<00X>-` pour une spec seulement ; branche d'un robot (synchro…) : sans clé
 - `<type>` : `feature` (1 spec = 1 branche) · `fix` · `hotfix` (urgence prod : merge direct dans main + tag)
 
 ## PR / merge

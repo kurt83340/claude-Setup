@@ -121,14 +121,19 @@ Si l'user va commencer la feature **tout de suite**, proposer de :
    règles de publication du projet (simulation, accord). Un ticket qu'on travaille ne reste pas au
    backlog : sinon il passerait directement de « à faire » à « terminé », sans trace du travail.
 
-4. Créer la branche de la spec dans son worktree, puis y faire un `cd` (`.claude/rules/git-workflow.md` :
-   une branche = un worktree = un ticket). Avec un outil de tickets, le ticket existe **avant** la
-   branche (le créer d'abord avec l'outil du projet) et sa clé entre dans le nom :
+4. Créer la branche de la spec dans son worktree (`.claude/rules/git-workflow.md` : une branche = un
+   worktree = un ticket). Avec un outil de tickets, le ticket existe **avant** la branche (le créer
+   d'abord avec l'outil du projet) et sa clé entre dans le nom. Un worktree neuf part du dernier
+   commit : la spec, la ROADMAP et le HANDOFF écrits plus haut restent dans le dossier principal,
+   on les y transfère (le dossier principal redevient propre) :
 
    ```bash
-   git worktree add .claude/worktrees/00X-<kebab> -b feature/<CLE>-00X-<kebab>
-   # sans outil de tickets : -b feature/00X-<kebab>
+   git worktree add .claude/worktrees/00X-<kebab> -b feature/<CLE>-00X-<kebab>   # sans outil de tickets : feature/00X-<kebab>
+   git stash push -u -- .claude/docs/specs/00X-<kebab> .claude/docs/ROADMAP.md .claude/docs/HANDOFF.md
+   git -C .claude/worktrees/00X-<kebab> stash pop
    ```
+
+   Puis la session fait un `cd` dans le worktree.
 
 ## Sortie attendue
 

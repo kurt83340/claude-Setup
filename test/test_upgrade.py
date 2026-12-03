@@ -254,12 +254,13 @@ try:
     # ── 2b. Convention de branche (1.9.0) sur une rule git-workflow retouchée AUX MÊMES LIGNES ──
     # Les branches du projet ont leur règle maison ; l'amont réécrit ces lignes (clé du ticket dans le
     # nom de branche) : conflit signalé, fichier du projet gardé octet pour octet, convention déposée à côté.
-    last = olds[-1]
-    print(f"\n== 2b. rule git-workflow retouchée sur ses lignes de branches ({last} → {target_v}) ==")
-    p = init_project(last, "python-app", TMP / "branches-maison")
-    gw = p / ".claude/rules/git-workflow.md"
-    gw_old = gw.read_text(encoding="utf-8")
-    if "- `fix/description-courte` : bug fixes\n" in gw_old:
+    last = "v1.8.3" if "v1.8.3" in TAGS else None   # dernière version aux branches sans clé
+    if last:
+        print(f"\n== 2b. rule git-workflow retouchée sur ses lignes de branches ({last} → {target_v}) ==")
+        p = init_project(last, "python-app", TMP / "branches-maison")
+        gw = p / ".claude/rules/git-workflow.md"
+        gw_old = gw.read_text(encoding="utf-8")
+    if last and "- `fix/description-courte` : bug fixes\n" in gw_old:
         gw.write_text(gw_old.replace("- `fix/description-courte` : bug fixes\n",
                                      "- `fix/description-courte` : bug fixes, relus par l'équipe QA (règle maison)\n"),
                       encoding="utf-8")
@@ -279,7 +280,7 @@ try:
         ok("le reste de la méthode est mis à jour (.claude/CLAUDE.md : une branche = un worktree = un ticket)",
            acts.get(".claude/CLAUDE.md") == "update"
            and "une branche = un worktree = un ticket" in (p / ".claude/CLAUDE.md").read_text(encoding="utf-8").lower())
-    else:
+    elif last:
         ok(f"{last} : ligne `fix/description-courte` attendue dans git-workflow.md (fixture à revoir)", False)
 
     # ── 3. Projet < 1.4 qui a grossi → migration de la doc, rien de perdu ─────────────────────

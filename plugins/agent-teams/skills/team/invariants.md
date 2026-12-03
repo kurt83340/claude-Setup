@@ -37,7 +37,8 @@ au prompt de spawn par le hook du plugin `agent-teams` — inutile de les recopi
 2. Spawn **toujours depuis la racine**, mission qui **nomme les skills à charger** (outil `Skill`) : `cd "$(git rev-parse --show-toplevel)"` — un `cd` hérité fige le
    teammate sur le dialogue d'imports CLAUDE.md, **sans aucun signal** (indistinguable d'un agent mort).
 3. 1 teammate-codeur = 1 worktree, **dans le projet** : `git worktree add .claude/worktrees/<x> -b <branche>--<x>`, où `<branche>`
-   est celle de la spec, clé du ticket comprise (`feature/<CLE>-<00X>-<slug>` ; `.claude/rules/git-workflow.md`)
+   est celle de la spec, clé du ticket comprise (`feature/<CLE>-<00X>-<slug>`, sans `<CLE>-` hors outil de tickets ;
+   `.claude/rules/git-workflow.md`)
    (jamais `../` ; après merge : `git worktree remove .claude/worktrees/<x> && git worktree prune`). Hooks `${CLAUDE_PROJECT_DIR}` = worktree-safe.
    **Jamais l'option `isolation` sur un agent nommé** : il tournerait en arrière-plan, sans pane ni règles
    d'équipe (le hook du plugin refuse ce spawn).

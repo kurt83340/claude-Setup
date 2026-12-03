@@ -151,6 +151,8 @@ std_p = (SKILLS / "feature" / "pipelines" / "standard.md").read_text(encoding="u
 ok("/feature standard : branche de la spec à clé, dans son worktree", "`feature/<CLE>-<id>`" in std_p)
 stale = []
 for f in sorted(list((ROOT / ".claude").rglob("*.md")) + list((ROOT / "plugins").rglob("*.md"))):
+    if {"worktrees", ".cache"} & set(f.relative_to(ROOT).parts):
+        continue  # autres branches (worktrees du clone) et caches : hors de cet arbre
     txt = f.read_text(encoding="utf-8")
     if any(s in txt for s in ("feature/00X-nom-court", "feature/<00X>-<slug>--", "origin feature/<spec-id>")):
         stale.append(f.relative_to(ROOT).as_posix())

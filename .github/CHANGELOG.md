@@ -11,8 +11,8 @@ Une branche = un worktree = un ticket : la clé du ticket servi entre dans le no
 (`feature/DEMO-12-004-export-csv`), et une barre de statut générique la lit pour afficher les niveaux
 de ticket au-dessus. Aucune migration : `/upgrade-template` (rule `git-workflow.md`, `.claude/CLAUDE.md`,
 skills `/spec`, `/feature`, `/feature-done`) ; une rule `git-workflow.md` retouchée sur ses lignes de
-branches sort en conflit signalé, jamais écrasée. La barre ne se copie pas dans les projets : elle
-s'installe depuis le dépôt du template (`statusline/`). Plugin `agent-teams` 1.2.8 :
+branches sort en conflit signalé, jamais écrasée. La barre vit dans le dépôt du template
+(`statusline/`) et s'installe depuis lui. Plugin `agent-teams` 1.2.8 :
 `claude plugin update agent-teams@claude-setup`.
 
 ### Added — barre de statut générique (`statusline/`)
@@ -26,16 +26,20 @@ s'installe depuis le dépôt du template (`statusline/`). Plugin `agent-teams` 1
 - `.claude/rules/git-workflow.md` : projet suivi dans un outil de tickets (Jira, Linear, GitHub
   Issues…) → `<type>/<CLE>-<00X>-<slug>`, où `<CLE>` est le ticket le plus fin servi par la branche
   (en général une PR = un ticket) : le ticket existe avant la branche. Sans outil de tickets :
-  `<type>/<00X>-<slug>`, inchangé ; `<00X>-` pour une spec seulement ; branche d'un robot ou d'un
-  outil (synchro automatique…) : sans clé. La clé finit aussi le sujet du commit et le titre de la PR
+  `<type>/<00X>-<slug>`, inchangé ; `<00X>-` pour une spec seulement ; branche d'un robot (synchro
+  automatique…) : sans clé. La clé finit aussi le sujet du commit et le titre de la PR
   (`feat(api): … (DEMO-12)`). Remplace `feature/00X-nom-court`, `fix/description-courte`,
   `hotfix/description`.
+- Budget auto-chargé tenu sous 8k (template vierge 7,8k ; projet grossi, après upgrade, < 8k) :
+  `git-workflow.md` donne ses types de commit sur une ligne et un exemple de moins, la ligne worktree de
+  `.claude/CLAUDE.md` est resserrée. Un projet qui a retouché sa liste de types reçoit un conflit signalé.
 - `.claude/CLAUDE.md` (« Façon de travailler ») : le ticket se crée avant sa branche, qui porte sa clé ;
   toute branche de travail a son worktree `.claude/worktrees/<sujet>` (la 1.8.3 le réservait au cas
   d'une autre session active ou d'un dossier principal à garder sur `main`).
 - `/spec` (Étape 5) : ticket d'abord, puis branche `feature/<CLE>-00X-<kebab>` dans son worktree
-  `.claude/worktrees/00X-<kebab>`. `/feature` (pipeline standard) : code sur la branche de la spec,
-  dans son worktree. `/feature-done` (Étape 8) : pousse la branche courante
+  `.claude/worktrees/00X-<kebab>` ; la spec, la ROADMAP et le HANDOFF déjà écrits y passent par
+  `git stash push -u -- <chemins>` puis `stash pop` dans le worktree (un worktree neuf part du dernier
+  commit). `/feature` (pipeline standard) : code sur la branche de la spec, dans son worktree. `/feature-done` (Étape 8) : pousse la branche courante
   (`git push -u origin "$(git branch --show-current)"`, au lieu de `feature/<spec-id>` qui n'existe
   plus), commit et PR titrés avec la clé, worktree retiré après la fusion.
 - `USAGE.md` (workflow d'une feature, conventions) et `STRUCTURE.md` (naming : ligne « Branches git »).
@@ -47,8 +51,8 @@ s'installe depuis le dépôt du template (`statusline/`). Plugin `agent-teams` 1
 ### Changed — `agent-teams` 1.2.8
 
 - Worktrees des teammates : `git worktree add .claude/worktrees/<x> -b <branche>--<x>`, où
-  `<branche>` est celle de la spec, clé du ticket comprise (`invariants.md` § Lead, `protocole.md`,
-  `SKILL.md` Étape 3) ; remplace `feature/<00X>-<slug>--<x>`.
+  `<branche>` est celle de la spec, clé du ticket comprise (sans outil de tickets : sans clé)
+  (`invariants.md` § Lead, `protocole.md`, `SKILL.md` Étape 3) ; remplace `feature/<00X>-<slug>--<x>`.
 - Un agent dont la définition n'a pas `SendMessage` (ex. l'agent intégré `claude-code-guide`) ne peut
   pas répondre à un `shutdown_request` : le lead le ferme par `TaskStop`, avec son nom en `task_id`
   (`invariants.md` § Lead, `protocole.md` § Cycle de vie, `SKILL.md` Étape 8 et `allowed-tools`).
