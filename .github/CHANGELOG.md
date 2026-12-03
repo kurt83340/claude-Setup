@@ -17,9 +17,9 @@ branches sort en conflit signalé, jamais écrasée. La barre vit dans le dépô
 
 ### Added — barre de statut générique (`statusline/`)
 
-- `statusline/` : barre de statut générique — dépôt, branche, worktree, niveaux de ticket remontés
-  depuis la clé du nom de branche (réglages par outil, cache, contrôles ⚠), jauge de contexte en tête
-  de la 2ᵉ ligne ; garde-fou anti-fuite en CI.
+- `statusline/` : barre de statut générique sur 3 lignes — dépôt, branche, worktree et PR ; niveaux
+  de ticket remontés depuis la clé du nom de branche (réglages par outil, cache rafraîchi à part,
+  contrôles ⚠) ; jauge de contexte en tête de la 3ᵉ ligne ; garde-fou anti-fuite en CI.
 
 ### Changed — une branche = un worktree = un ticket, clé du ticket dans le nom de branche
 
@@ -36,7 +36,7 @@ branches sort en conflit signalé, jamais écrasée. La barre vit dans le dépô
   livrée en plusieurs PR → une branche, un ticket et une PR par morceau, même `00X` » et « 1 branche =
   1 PR » (squash : 1 commit par PR dans main) — `git-workflow.md`, `/feature-done` (description,
   Étape 8), modèle `conception/tasks.md` (règle de découpe).
-- Modèle `.claude/docs/HANDOFF.md` : `**Branche** : {{<type>/<CLE>-00X-slug | main}}` (nouveaux projets ;
+- Modèle `.claude/docs/HANDOFF.md` : `**Branche** : {{<type>/<CLE>-<00X>-<slug> | main}}` (nouveaux projets ;
   un HANDOFF existant est réécrit par `/handoff` depuis la branche courante).
 - Budget auto-chargé tenu sous 8k (template vierge 7,8k ; projet grossi, après upgrade, < 8k) :
   `git-workflow.md` donne ses types de commit sur une ligne et un exemple de moins ; dans
@@ -45,10 +45,11 @@ branches sort en conflit signalé, jamais écrasée. La barre vit dans le dépô
 - `.claude/CLAUDE.md` (« Façon de travailler ») : le ticket se crée avant sa branche, qui porte sa clé ;
   toute branche de travail a son worktree `.claude/worktrees/<sujet>` (la 1.8.3 le réservait au cas
   d'une autre session active ou d'un dossier principal à garder sur `main`).
-- `/spec` (Étape 5) : ticket d'abord, puis branche `feature/<CLE>-00X-<kebab>` dans son worktree
-  `.claude/worktrees/00X-<kebab>` ; la spec, la ROADMAP et le HANDOFF déjà écrits y passent par
-  `git stash push -u -- <chemins>` puis `stash pop` dans le worktree (un worktree neuf part du dernier
-  commit). `/feature` (pipeline standard) : code sur la branche de la spec, dans son worktree. `/feature-done` (Étape 8) : pousse la branche courante
+- `/spec` (nouvelle Étape 2bis) : ticket, puis branche `feature/<CLE>-00X-<kebab>` dans son worktree
+  `.claude/worktrees/00X-<kebab>`, puis spec, ROADMAP et HANDOFF écrits directement dans ce worktree
+  (un worktree neuf part du dernier commit : un fichier écrit avant lui resterait dans le dossier
+  principal) ; le numéro `00X` regarde aussi les noms de branche ; réversibilité 🟠 (ticket).
+  `/feature` (pipeline standard) : code sur la branche de la spec, dans son worktree. `/feature-done` (Étape 8) : pousse la branche courante
   (`git push -u origin "$(git branch --show-current)"`, au lieu de `feature/<spec-id>` qui n'existe
   plus), commit et PR titrés avec la clé, worktree retiré après la fusion.
 - `USAGE.md` (workflow d'une feature, conventions) et `STRUCTURE.md` (naming : ligne « Branches git »).

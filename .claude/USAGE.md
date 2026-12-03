@@ -329,10 +329,10 @@ Rapport généré → tu suis les actions par priorité.
 1. Lire ROADMAP.md → choisir la prochaine feature
        ↓
 2. /spec "Export PDF"
-   → scaffold auto : specs/004-export-pdf/{research,spec,plan,tasks}.md
+   → ticket d'abord (outil de tickets), puis branche feature/<CLE>-004-export-pdf
+     dans son worktree .claude/worktrees/004-export-pdf (rules/git-workflow.md)
+   → scaffold auto, dans le worktree : specs/004-export-pdf/{research,spec,plan,tasks}.md
    → update ROADMAP.md auto
-   → démarrage : ticket d'abord (outil de tickets), puis branche feature/<CLE>-004-export-pdf
-     dans son worktree .claude/worktrees/… (rules/git-workflow.md)
        ↓
 3. /conception 004-export-pdf
    → explore (subagents : code + docs + mémoire projet) → 2-3 options → tu tranches

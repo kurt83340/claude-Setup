@@ -1,7 +1,7 @@
 ---
 name: spec
 description: Crée une nouvelle feature spec — scaffold les 4 fichiers research.md, spec.md, plan.md, tasks.md dans .claude/docs/specs/00X-titre/ depuis des templates bundlés. Update .claude/docs/ROADMAP.md avec la nouvelle entrée. À invoquer chaque fois que tu démarres une nouvelle feature.
-allowed-tools: Read, Write, Edit, Glob, Bash(ls:*), Bash(find:*), Bash(mkdir:*), Bash(cp:*), Bash(date:*), AskUserQuestion
+allowed-tools: Read, Write, Edit, Glob, Bash(ls:*), Bash(find:*), Bash(mkdir:*), Bash(cp:*), Bash(date:*), Bash(git branch:*), Bash(git worktree add:*), AskUserQuestion
 disable-model-invocation: false
 argument-hint: "<id-optionnel> <titre>"
 ---
@@ -10,8 +10,9 @@ argument-hint: "<id-optionnel> <titre>"
 
 > **Quand ne PAS utiliser** : le plan d'une spec existante → `/conception` · dérouler toute la
 > chaîne d'une traite → `/feature` · petite modif/bugfix → pas de spec (commit + CHANGELOG).
-> **Réversibilité** : 🟢 crée `specs/00X-slug/` (4 fichiers) + 1 ligne ROADMAP —
-> undo : `rm -r` du dossier + retirer la ligne.
+> **Réversibilité** : 🟠 crée le ticket (outil de tickets, après accord), la branche et son worktree,
+> `specs/00X-slug/` (4 fichiers) + 1 ligne ROADMAP — undo : `git worktree remove` puis
+> `git branch -D` de la branche ; le ticket s'annule dans son outil.
 
 Ton rôle : créer le dossier `.claude/docs/specs/00X-titre/` avec ses 4 fichiers prêts à remplir, et update ROADMAP.
 
@@ -32,7 +33,9 @@ Ton rôle : créer le dossier `.claude/docs/specs/00X-titre/` avec ses 4 fichier
 ls .claude/docs/specs/ 2>/dev/null | grep -oE "^[0-9]+" | sort -n | tail -1
 ```
 
-Si aucune spec existante → `001`. Sinon `max + 1`, formaté sur 3 chiffres.
+Si aucune spec existante → `001`. Sinon `max + 1`, formaté sur 3 chiffres. Une spec encore sur sa
+branche n'est pas dans `specs/` de `main` : regarder aussi les noms de branche (`git branch -a`),
+qui portent leur `00X`.
 
 Si l'user a passé un ID en argument → l'utiliser (override).
 
@@ -48,6 +51,24 @@ Via AskUserQuestion :
 1. **Titre court** (kebab-case auto) : ex. "Pagination cursor" → `pagination-cursor`
 2. **Description en 1 phrase** : pour spec.md le user story
 3. **Phase ROADMAP** : à quelle phase elle appartient (Phase 1 MVP, Phase 2, ...)
+
+## Étape 2bis — Ticket, puis branche dans son worktree (avant d'écrire)
+
+Les fichiers de la spec (Étapes 3 à 5, ROADMAP et HANDOFF compris) s'écrivent **dans le worktree de
+sa branche**, jamais dans le dossier principal, qui reste sur `main` (`.claude/rules/git-workflow.md` :
+une branche = un worktree = un ticket). Dans cet ordre :
+
+1. **Ticket** (projet suivi dans un outil de tickets) : il existe avant la branche. Le créer avec
+   l'outil du projet, selon ses règles de publication (simulation, accord), et noter sa clé (`DEMO-12`).
+2. **Worktree** : créer la branche dans son worktree, puis y faire un `cd` :
+
+   ```bash
+   git worktree add .claude/worktrees/00X-<kebab> -b feature/<CLE>-00X-<kebab>   # sans outil de tickets : feature/00X-<kebab>
+   cd .claude/worktrees/00X-<kebab>
+   ```
+
+3. **Fichiers** : les Étapes 3 à 5 écrivent là. Un fichier écrit avant le worktree resterait dans le
+   dossier principal : un worktree neuf part du dernier commit.
 
 ## Étape 3 — Créer le dossier + 4 fichiers
 
@@ -121,26 +142,14 @@ Si l'user va commencer la feature **tout de suite**, proposer de :
    règles de publication du projet (simulation, accord). Un ticket qu'on travaille ne reste pas au
    backlog : sinon il passerait directement de « à faire » à « terminé », sans trace du travail.
 
-4. Créer la branche de la spec dans son worktree (`.claude/rules/git-workflow.md` : une branche = un
-   worktree = un ticket). Avec un outil de tickets, le ticket existe **avant** la branche (le créer
-   d'abord avec l'outil du projet) et sa clé entre dans le nom. Un worktree neuf part du dernier
-   commit : la spec, la ROADMAP et le HANDOFF écrits plus haut restent dans le dossier principal,
-   on les y transfère (le dossier principal redevient propre) :
-
-   ```bash
-   git worktree add .claude/worktrees/00X-<kebab> -b feature/<CLE>-00X-<kebab>   # sans outil de tickets : feature/00X-<kebab>
-   git stash push -u -- .claude/docs/specs/00X-<kebab> .claude/docs/ROADMAP.md .claude/docs/HANDOFF.md
-   git -C .claude/worktrees/00X-<kebab> stash pop
-   ```
-
-   Puis la session fait un `cd` dans le worktree.
-
 ## Sortie attendue
 
 ```
 ✅ Feature 004-pagination-cursor scaffoldée
 
-📂 Fichiers créés :
+🌳 Branche feature/DEMO-12-004-pagination-cursor, worktree .claude/worktrees/004-pagination-cursor
+
+📂 Fichiers créés (dans le worktree) :
   - .claude/docs/specs/004-pagination-cursor/research.md
   - .claude/docs/specs/004-pagination-cursor/spec.md
   - .claude/docs/specs/004-pagination-cursor/plan.md
@@ -159,5 +168,6 @@ Si l'user va commencer la feature **tout de suite**, proposer de :
 
 - ❌ Skip la numérotation continue (toujours max + 1, jamais reset)
 - ❌ Créer la spec sans update ROADMAP (= drift)
+- ❌ Écrire la spec dans le dossier principal, puis créer le worktree (il ne la verrait pas)
 - ❌ Remplir directement les fichiers sans demander au user
 - ❌ Démarrer le code AVANT d'avoir au minimum spec.md + plan.md remplis
