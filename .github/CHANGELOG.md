@@ -24,15 +24,24 @@ branches sort en conflit signalé, jamais écrasée. La barre vit dans le dépô
 ### Changed — une branche = un worktree = un ticket, clé du ticket dans le nom de branche
 
 - `.claude/rules/git-workflow.md` : projet suivi dans un outil de tickets (Jira, Linear, GitHub
-  Issues…) → `<type>/<CLE>-<00X>-<slug>`, où `<CLE>` est le ticket le plus fin servi par la branche
-  (en général une PR = un ticket) : le ticket existe avant la branche. Sans outil de tickets :
+  Issues…) → `<type>/<CLE>-<00X>-<slug>`, où `<CLE>` est la clé, telle que l'outil l'écrit (forme
+  `PROJET-123`), du ticket le plus fin servi par la branche (en général une PR = un ticket) : le ticket
+  existe avant la branche. Sans outil de tickets :
   `<type>/<00X>-<slug>`, inchangé ; `<00X>-` pour une spec seulement ; branche d'un robot (synchro
   automatique…) : sans clé. La clé finit aussi le sujet du commit et le titre de la PR
   (`feat(api): … (DEMO-12)`). Remplace `feature/00X-nom-court`, `fix/description-courte`,
   `hotfix/description`.
+- Une spec livrée en plusieurs PR : une branche, un ticket et une PR par morceau, même `00X`.
+  « 1 spec = 1 branche » et « 1 spec terminée = 1 PR » deviennent « `feature` : une spec (`00X`) ;
+  livrée en plusieurs PR → une branche, un ticket et une PR par morceau, même `00X` » et « 1 branche =
+  1 PR » (squash : 1 commit par PR dans main) — `git-workflow.md`, `/feature-done` (description,
+  Étape 8), modèle `conception/tasks.md` (règle de découpe).
+- Modèle `.claude/docs/HANDOFF.md` : `**Branche** : {{<type>/<CLE>-00X-slug | main}}` (nouveaux projets ;
+  un HANDOFF existant est réécrit par `/handoff` depuis la branche courante).
 - Budget auto-chargé tenu sous 8k (template vierge 7,8k ; projet grossi, après upgrade, < 8k) :
-  `git-workflow.md` donne ses types de commit sur une ligne et un exemple de moins, la ligne worktree de
-  `.claude/CLAUDE.md` est resserrée. Un projet qui a retouché sa liste de types reçoit un conflit signalé.
+  `git-workflow.md` donne ses types de commit sur une ligne et un exemple de moins ; dans
+  `.claude/CLAUDE.md`, la ligne worktree est resserrée et la ligne « Agents » renvoie à elle pour la
+  commande. Un projet qui a retouché sa liste de types reçoit un conflit signalé.
 - `.claude/CLAUDE.md` (« Façon de travailler ») : le ticket se crée avant sa branche, qui porte sa clé ;
   toute branche de travail a son worktree `.claude/worktrees/<sujet>` (la 1.8.3 le réservait au cas
   d'une autre session active ou d'un dossier principal à garder sur `main`).
@@ -51,8 +60,9 @@ branches sort en conflit signalé, jamais écrasée. La barre vit dans le dépô
 ### Changed — `agent-teams` 1.2.8
 
 - Worktrees des teammates : `git worktree add .claude/worktrees/<x> -b <branche>--<x>`, où
-  `<branche>` est celle de la spec, clé du ticket comprise (sans outil de tickets : sans clé)
-  (`invariants.md` § Lead, `protocole.md`, `SKILL.md` Étape 3) ; remplace `feature/<00X>-<slug>--<x>`.
+  `<branche>` est celle de la spec, clé du ticket comprise : `feature/<CLE>-<00X>-<slug>--<x>` (sans
+  outil de tickets : sans clé) (`invariants.md` § Lead, `protocole.md`, `SKILL.md` Étape 3) ; remplace
+  `feature/<00X>-<slug>--<x>`.
 - Un agent dont la définition n'a pas `SendMessage` (ex. l'agent intégré `claude-code-guide`) ne peut
   pas répondre à un `shutdown_request` : le lead le ferme par `TaskStop`, avec son nom en `task_id`
   (`invariants.md` § Lead, `protocole.md` § Cycle de vie, `SKILL.md` Étape 8 et `allowed-tools`).

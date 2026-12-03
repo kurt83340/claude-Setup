@@ -137,6 +137,10 @@ ok("git-workflow : <type>/<CLE>-<00X>-<slug>, repli sans outil de tickets, branc
    and "feature/00X-nom-court" not in gw_t)
 ok("git-workflow : la clé finit le sujet du commit et le titre de la PR",
    "(<CLE>)" in gw_t and "(DEMO-12)" in gw_t and "clé comprise" in gw_t)
+ok("git-workflow : clé de forme PROJET-123 ; spec en plusieurs PR → une branche, un ticket, une PR par morceau",
+   "forme `PROJET-123`" in gw_t and "une PR par morceau, même `00X`" in gw_t and "1 branche = 1 PR" in gw_t
+   and "1 spec terminée = 1 PR" not in gw_t)
+ok("modèle HANDOFF : ligne Branche à clé du ticket", "**Branche** : `{{<type>/<CLE>-00X-slug | main}}`" in ho_t)
 idx_t = (ROOT / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
 ok(".claude/CLAUDE.md : une branche = un worktree = un ticket, ticket créé avant sa branche",
    "Une branche = un worktree = un ticket" in idx_t and "avant sa branche" in idx_t)
@@ -146,7 +150,8 @@ ok("/spec : ticket d'abord, puis branche à clé dans son worktree",
 fd_s = (SKILLS / "feature-done" / "SKILL.md").read_text(encoding="utf-8")
 ok("/feature-done : pousse la branche courante (clé comprise), PR titrée avec la clé, worktree retiré",
    'git push -u origin "$(git branch --show-current)"' in fd_s and "origin feature/<spec-id>" not in fd_s
-   and '<titre court> (<CLE>)"' in fd_s and "git worktree remove" in fd_s)
+   and '<titre court> (<CLE>)"' in fd_s and "git worktree remove" in fd_s
+   and "une PR par branche" in fd_s and "1 spec = 1 PR" not in fd_s)
 std_p = (SKILLS / "feature" / "pipelines" / "standard.md").read_text(encoding="utf-8")
 ok("/feature standard : branche de la spec à clé, dans son worktree", "`feature/<CLE>-<id>`" in std_p)
 stale = []

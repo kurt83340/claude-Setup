@@ -14,19 +14,20 @@ feat(api): add service-layer client for the external API (DEMO-12)
 fix(client): handle 429 rate limit with exponential backoff
 ```
 
-## Branches — une branche = un worktree (`.claude/worktrees/<nom>`) = un ticket
+## Branches — une branche = un worktree = un ticket
 
 - `main` : prod-ready, protégée ; le dossier principal y reste
-- Outil de tickets : `<type>/<CLE>-<00X>-<slug>` (`feature/DEMO-12-004-export-csv`), `<CLE>` = le ticket le plus fin
-  servi (en général une PR = un ticket), donc créé avant la branche ; la barre de statut du template la lit.
+- Outil de tickets : `<type>/<CLE>-<00X>-<slug>` (`feature/DEMO-12-004-export-csv`), `<CLE>` = clé telle que l'outil
+  l'écrit (forme `PROJET-123`) du ticket le plus fin servi (en général une PR = un ticket), créé avant la branche ; la barre de statut du template la lit.
   Sans outil de tickets : `<type>/<00X>-<slug>`
 - `<00X>-` pour une spec seulement ; branche d'un robot (synchro…) : sans clé
-- `<type>` : `feature` (1 spec = 1 branche) · `fix` · `hotfix` (urgence prod : merge direct dans main + tag)
+- `<type>` : `feature` (une spec `00X` ; livrée en plusieurs PR → une branche, un ticket et une PR par morceau, même `00X`)
+  · `fix` · `hotfix` (urgence prod : merge direct dans main + tag)
 
 ## PR / merge
 
-- 1 spec terminée = 1 PR, titrée comme son commit, clé comprise
-- Squash merge (1 commit par feature dans main)
+- 1 branche = 1 PR, titrée comme son commit, clé comprise
+- Squash merge (1 commit par PR dans main)
 - Description PR : lien vers `specs/00X-*/spec.md`
 - CI verte obligatoire (tests + lint + type check) — si le projet a une CI
 

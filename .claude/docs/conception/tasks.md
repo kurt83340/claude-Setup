@@ -17,7 +17,7 @@
 ### 1.1 — Composants (specs détaillées)
 
 > Règles de découpe : **la spec 001 = tranche verticale minimale de bout en bout** (même
-> moche — dé-risque l'archi, démo-able immédiat) · 1 spec = 1 livrable testable seul = 1 PR ·
+> moche — dé-risque l'archi, démo-able immédiat) · 1 spec = 1 livrable testable seul (1 PR, ou une par morceau : `rules/git-workflow.md`) ·
 > le transverse (erreurs, retry, monitoring) = sa propre spec.
 
 | Spec                                                 | Estimation  | Status (voir ROADMAP) |
