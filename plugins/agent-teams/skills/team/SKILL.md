@@ -1,7 +1,7 @@
 ---
 name: team
 description: Délègue une feature ou une mission à une équipe de teammates visibles en tmux — plan d'équipe validé par l'utilisateur (rôles, topologie de communication), worktree par codeur, task list native, suivi, merge, débrief mémoire, clôture propre. À invoquer quand l'utilisateur veut paralléliser une spec sur plusieurs agents (« lance une équipe », « délègue à des agents »), ou activer / couper / vérifier les agent teams du projet (« active les agent teams », « désactive l'équipe ») - /agent-teams:team <spec-id> | on | off | status.
-allowed-tools: Read, Write, Edit, Grep, Glob, Agent, SendMessage, TaskCreate, TaskUpdate, TaskList, Skill, Bash(python3:*), Bash(git worktree:*), Bash(git branch:*), Bash(git status), Bash(git log:*), Bash(git diff:*), Bash(git merge:*), Bash(tmux -V), Bash(grep:*)
+allowed-tools: Read, Write, Edit, Grep, Glob, Agent, SendMessage, TaskCreate, TaskUpdate, TaskList, TaskStop, Skill, Bash(python3:*), Bash(git worktree:*), Bash(git branch:*), Bash(git status), Bash(git log:*), Bash(git diff:*), Bash(git merge:*), Bash(tmux -V), Bash(grep:*)
 disable-model-invocation: false
 ---
 
@@ -98,10 +98,13 @@ git status --short > /dev/null 2>&1 && echo "✅ repo git" || echo "❌ pas un r
 ## Étape 3 — Worktrees (teammates qui codent)
 
 ```bash
-git worktree add .claude/worktrees/<teammate> -b feature/<00X>-<slug>--<teammate>
+git worktree add .claude/worktrees/<teammate> -b <branche>--<teammate>
 ```
 
-Toujours sous `.claude/worktrees/` du projet (ignoré par git), jamais à côté du dépôt.
+`<branche>` = la branche du ticket (`feature/<CLE>-<00X>-<slug>` ; `.claude/rules/git-workflow.md`) :
+chaque teammate a sa sous-branche `--<teammate>`, même clé, fusionnée dans celle du ticket (git refuse
+une branche ouverte dans deux worktrees). Toujours sous `.claude/worktrees/` du projet (ignoré par
+git), jamais à côté du dépôt.
 
 1 worktree par codeur. `reviewer` (lecture seule) : pas de worktree — il lit le repo
 principal et les worktrees.
@@ -146,8 +149,8 @@ code-map ; décision structurante → `/adr` ; avancement → tasks natives + RO
 
 ## Étape 7 — Merge + vérif
 
-Un teammate a fini SA branche → review (reviewer ou toi) → merge dans la branche
-d'intégration → **tests après CHAQUE merge** (jamais deux merges sans vert entre).
+Un teammate a fini SA sous-branche → review (reviewer ou toi) → merge dans la branche
+du ticket → **tests après CHAQUE merge** (jamais deux merges sans vert entre).
 Rapport débriefé + branche mergée → ferme ce teammate (`SendMessage` `{"type": "shutdown_request"}`),
 sauf si une étape suivante annoncée dépend de lui.
 
@@ -155,7 +158,8 @@ sauf si une étape suivante annoncée dépend de lui.
 
 1. Recopie l'état final des tasks natives → coche `specs/<id>/tasks.md` (source versionnée).
 2. Ferme **tout teammate dont le travail est fini** et encore ouvert, qu'il ait été spawné par ce
-   skill ou demandé par l'utilisateur (avant ou pendant) : `SendMessage` `{"type": "shutdown_request"}`.
+   skill ou demandé par l'utilisateur (avant ou pendant) : `SendMessage` `{"type": "shutdown_request"}`
+   (agent sans `SendMessage` dans sa définition, ex. `claude-code-guide` : `TaskStop` avec son nom).
    Garde seulement celui dont dépend une étape suivante annoncée (dis-le à l'utilisateur, ferme-le
    dès qu'elle est faite) ; un teammate encore au travail n'est pas fermé : signale-le. Pane mort →
    `tmux kill-pane -t %N`.

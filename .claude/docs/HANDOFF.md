@@ -3,7 +3,7 @@
 > Court, narratif, versionné. **Patterns techniques** → auto-memory (Claude le gère).
 > **Reprise précise** → utilise `/resume`. Ce fichier = "où j'en suis" pour démarrage à froid.
 
-**Branche** : `{{feature/00X-name | main}}`
+**Branche** : `{{<type>/<CLE>-<00X>-<slug> | main}}`
 **Spec en cours** : [{{00X-feature}}/](specs/{{00X-feature}}/spec.md) ({{X/Y tasks}})
 **Goal session** : {{ce que je voulais faire cette session}}
 

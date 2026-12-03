@@ -2,37 +2,31 @@
 
 ## Commits — Conventional Commits
 
-Format : `<type>(<scope>): <description>`
+Format : `<type>(<scope>): <description>` (+ ` (<CLE>)` avec un outil de tickets)
 
-Types :
+Types : `feat` (nouvelle feature) · `fix` · `docs` · `refactor` (sans changement de comportement) · `test` ·
+`chore` (tooling, deps, config) · `perf`
 
-- `feat` : nouvelle feature
-- `fix` : bug fix
-- `docs` : doc uniquement
-- `refactor` : refacto sans changement comportement
-- `test` : ajout/modif tests
-- `chore` : tooling, deps, config
-- `perf` : amélioration perf
-
-Exemples :
+Exemple :
 
 ```
-feat(api): add service-layer client for the external API
-fix(client): handle 429 rate limit with exponential backoff
-docs(runbook): add rollback procedure
+feat(api): add service-layer client for the external API (DEMO-12)
 ```
 
-## Branches
+## Branches — un ticket = une PR = une branche ; une branche = un worktree
 
-- `main` : prod-ready, protégée
-- `feature/00X-nom-court` : 1 spec = 1 branche (mapping `specs/00X-*`)
-- `fix/description-courte` : bug fixes
-- `hotfix/description` : urgences prod (merge direct dans main + tag)
+- `main` : prod-ready, protégée ; le dossier principal y reste
+- Outil de tickets : `<type>/<CLE>-<00X>-<slug>` (`feature/DEMO-12-004-export-csv`), `<CLE>` = clé telle que l'outil
+  l'écrit (forme `PROJET-123`) du ticket le plus fin servi, créé avant la branche ; la barre de statut la lit.
+  Sans outil de tickets : `<type>/<00X>-<slug>`
+- Plusieurs agents sur un ticket : sous-branches `<branche>--<x>` (même clé, un worktree chacune), fusionnées dans celle du ticket
+- `<00X>-` pour une spec seulement ; branche d'un robot (synchro…) : sans clé
+- `<type>` : `feature` (une spec `00X` ; livrée en plusieurs PR → une branche, un ticket et une PR par morceau, même `00X`)
+  · `fix` · `hotfix` (urgence prod : merge direct dans main + tag)
 
 ## PR / merge
 
-- 1 spec terminée = 1 PR
-- Squash merge (1 commit par feature dans main)
+- Titre = sujet du commit, clé comprise ; squash merge (1 commit par PR)
 - Description PR : lien vers `specs/00X-*/spec.md`
 - CI verte obligatoire (tests + lint + type check) — si le projet a une CI
 

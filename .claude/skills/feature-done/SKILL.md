@@ -1,6 +1,6 @@
 ---
 name: feature-done
-description: Marque une feature comme livrée. Coche dans .claude/docs/ROADMAP.md, ajoute entry dans .claude/docs/CHANGELOG.md, met à jour .claude/docs/HANDOFF.md, suggère ADRs si décisions tech structurantes, vérifie que .claude/docs/code-map.md est à jour, propose la PR GitHub (gh — 1 spec = 1 PR, squash). À invoquer après livraison d'une feature (tous les tasks de specs/00X/tasks.md cochés).
+description: Marque une feature comme livrée. Coche dans .claude/docs/ROADMAP.md, ajoute entry dans .claude/docs/CHANGELOG.md, met à jour .claude/docs/HANDOFF.md, suggère ADRs si décisions tech structurantes, vérifie que .claude/docs/code-map.md est à jour, propose la PR GitHub (gh — une PR par branche, squash). À invoquer après livraison d'une feature (tous les tasks de specs/00X/tasks.md cochés).
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(git status), Bash(git log:*), Bash(git diff:*), Bash(date:*)
 disable-model-invocation: false
 ---
@@ -141,18 +141,20 @@ Si la feature est issue d'une `.claude/docs/idees/YYYY-MM-DD-titre.md` :
 ```bash
 git status --short                      # relire : aucun fichier sensible / hors périmètre
 git add <fichiers de la feature> .claude/docs/
-git commit -m "feat(<spec-id>): <titre court>"
+git commit -m "feat(<spec-id>): <titre court> (<CLE>)"   # (<CLE>) : avec un outil de tickets
 ```
 
-**PR GitHub (si remote + `gh` dispo)** — règle git-workflow : **1 spec = 1 PR, squash merge** :
+**PR GitHub (si remote + `gh` dispo)** — règle git-workflow : **1 branche = 1 ticket = 1 PR, squash merge** (spec livrée en plusieurs PR : une branche par morceau, même `00X`) :
 
 ```bash
-git push -u origin feature/<spec-id>   # push = permission « ask » → confirmation user
-gh pr create --title "feat(<spec-id>): <titre court>" \
+git push -u origin "$(git branch --show-current)"   # branche de la spec, clé comprise ; push = « ask »
+gh pr create --title "feat(<spec-id>): <titre court> (<CLE>)" \
   --body "Spec : .claude/docs/specs/<spec-id>/spec.md · Tasks X/X ✅ · Tests : <résultat>"
 ```
 
-- CI verte obligatoire avant merge ; squash merge (1 commit par feature dans main).
+- CI verte obligatoire avant merge ; squash merge (1 commit par PR dans main).
+- PR fusionnée → retirer le worktree de la branche (une branche = un worktree) :
+  `git worktree remove .claude/worktrees/<nom>` (permission « ask »).
 - Pas de remote / pas de `gh` / solo sans PR → rester sur le commit local, et si release :
 
 ```bash

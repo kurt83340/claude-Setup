@@ -158,6 +158,43 @@ def fresh(profile: str) -> Path:
     return FRESH[profile]
 
 
+def cas_branches_maison(TAGS, target_v):
+    """2b. Convention de branche (1.9.0) : rule git-workflow retouchée AUX MÊMES LIGNES que l'amont.
+
+    Les branches du projet ont leur règle maison ; l'amont réécrit ces lignes (clé du ticket dans le nom
+    de branche) : conflit signalé, fichier du projet gardé octet pour octet, convention déposée à côté.
+    Base : v1.8.3, dernière version aux branches sans clé (cas sauté si le tag manque)."""
+    base = "v1.8.3"
+    if base not in TAGS:
+        return
+    print(f"\n== 2b. rule git-workflow retouchée sur ses lignes de branches ({base} → {target_v}) ==")
+    p = init_project(base, "python-app", TMP / "branches-maison")
+    gw = p / ".claude/rules/git-workflow.md"
+    ligne = "- `fix/description-courte` : bug fixes\n"
+    gw_old = gw.read_text(encoding="utf-8")
+    if ligne not in gw_old:
+        ok(f"{base} : ligne `fix/description-courte` attendue dans git-workflow.md (fixture à revoir)", False)
+        return
+    gw.write_text(gw_old.replace(ligne, "- `fix/description-courte` : bug fixes, relus par l'équipe QA (règle maison)\n"),
+                  encoding="utf-8")
+    commit(p, "branches maison")
+    before_gw = gw.read_bytes()
+    rc, rep = upgrade_json(p)
+    acts = {a["path"]: a["action"] for a in rep.get("actions", [])}
+    aside = p / f".claude/.cache/upgrade-{target_v}"
+    tpl = aside / ".claude/rules/git-workflow.md.template"
+    ok("code 1, un seul conflit : la rule git-workflow (jamais écrasée)",
+       rc == 1 and rep.get("conflicts") == [".claude/rules/git-workflow.md"]
+       and acts.get(".claude/rules/git-workflow.md") == "conflict")
+    ok("rule git-workflow du projet GARDÉE octet pour octet (règle maison intacte)", gw.read_bytes() == before_gw)
+    ok("convention cible déposée à côté (.template : clé du ticket dans le nom de branche) + REPORT.md",
+       tpl.is_file() and "<type>/<CLE>-<00X>-<slug>" in tpl.read_text(encoding="utf-8")
+       and (aside / "REPORT.md").is_file())
+    ok("le reste de la méthode est mis à jour (.claude/CLAUDE.md : un ticket = une PR = une branche)",
+       acts.get(".claude/CLAUDE.md") == "update"
+       and "un ticket = une pr = une branche" in (p / ".claude/CLAUDE.md").read_text(encoding="utf-8").lower())
+
+
 try:
     TAGS = tags()
     if not TAGS:
@@ -230,6 +267,8 @@ try:
     gwt = gw.read_text(encoding="utf-8")
     ok("rule git-workflow : fusion 3 voies propre (ligne maison + correctif gitleaks amont)",
        acts.get(".claude/rules/git-workflow.md") == "merge" and "règle maison" in gwt and ".pre-commit-config.yaml" in gwt)
+    ok("rule git-workflow personnalisée AILLEURS que les branches → reçoit la convention de branche (1.9.0)",
+       "règle maison" in gwt and "<type>/<CLE>-<00X>-<slug>" in gwt and "feature/00X-nom-court" not in gwt)
     stt = stop.read_text(encoding="utf-8")
     ok("hook Stop : seuil maison (48 h) + correctif amont (1×/session) fusionnés",
        '"$AGE_HOURS" -lt 48' in stt and "first_time handoff-age-warned" in stt
@@ -248,6 +287,8 @@ try:
        (aside / ".claude/rules/template-maintenance.md.template").is_file() and (aside / "REPORT.md").is_file())
     ok("fichiers non touchés ici → mis à jour (hook SessionEnd)",
        acts.get(".claude/hooks/sessionend-snapshot.py") == "update")
+
+    cas_branches_maison(TAGS, target_v)
 
     # ── 3. Projet < 1.4 qui a grossi → migration de la doc, rien de perdu ─────────────────────
     old = "v1.3.3" if "v1.3.3" in TAGS else None

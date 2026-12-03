@@ -129,6 +129,44 @@ ok("HANDOFF.md template : § Continuation State (5 clés)",
 ok("skill handoff : compose le Continuation State",
    "## Continuation State" in (SKILLS / "handoff" / "SKILL.md").read_text(encoding="utf-8"))
 
+# 2b. Convention de branche (1.9.0) : un ticket = une PR = une branche ; une branche = un worktree
+print("\n== convention de branche (1.9.0) ==")
+gw_t = (ROOT / ".claude" / "rules" / "git-workflow.md").read_text(encoding="utf-8")
+ok("git-workflow : <type>/<CLE>-<00X>-<slug>, repli sans outil de tickets, branche de robot sans clé",
+   all(s in gw_t for s in ("un ticket = une PR = une branche ; une branche = un worktree", "<type>/<CLE>-<00X>-<slug>",
+                           "<type>/<00X>-<slug>", "robot", "créé avant la branche"))
+   and "feature/00X-nom-court" not in gw_t)
+ok("git-workflow : la clé finit le sujet du commit et le titre de la PR",
+   "(<CLE>)" in gw_t and "(DEMO-12)" in gw_t and "clé comprise" in gw_t)
+ok("git-workflow : clé de forme PROJET-123 ; spec en plusieurs PR → une branche, un ticket, une PR par morceau",
+   "forme `PROJET-123`" in gw_t and "une PR par morceau, même `00X`" in gw_t
+   and "sous-branches `<branche>--<x>` (même clé" in gw_t
+   and "1 spec terminée = 1 PR" not in gw_t)
+ok("modèle HANDOFF : ligne Branche à clé du ticket", "**Branche** : `{{<type>/<CLE>-<00X>-<slug> | main}}`" in ho_t)
+idx_t = (ROOT / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
+ok(".claude/CLAUDE.md : un ticket = une PR = une branche ; une branche = un worktree",
+   "Un ticket = une PR = une branche ; une branche = un worktree" in idx_t)
+spec_s = (SKILLS / "spec" / "SKILL.md").read_text(encoding="utf-8")
+ok("/spec : selon `git remote` ; avec remote : ticket, puis worktree, puis fichiers écrits dans le worktree",
+   "Dépôt sans remote" in spec_s and "Dépôt avec un remote" in spec_s
+   and "-b feature/<CLE>-00X-<kebab>" in spec_s and "git worktree add .claude/worktrees/" in spec_s
+   and "stash" not in spec_s and 0 < spec_s.find("## Étape 2bis") < spec_s.find("## Étape 3"))
+fd_s = (SKILLS / "feature-done" / "SKILL.md").read_text(encoding="utf-8")
+ok("/feature-done : pousse la branche courante (clé comprise), PR titrée avec la clé, worktree retiré",
+   'git push -u origin "$(git branch --show-current)"' in fd_s and "origin feature/<spec-id>" not in fd_s
+   and '<titre court> (<CLE>)"' in fd_s and "git worktree remove" in fd_s
+   and "une PR par branche" in fd_s and "1 spec = 1 PR" not in fd_s)
+std_p = (SKILLS / "feature" / "pipelines" / "standard.md").read_text(encoding="utf-8")
+ok("/feature standard : branche de la spec à clé, dans son worktree", "`feature/<CLE>-<id>`" in std_p)
+stale = []
+for f in sorted(list((ROOT / ".claude").rglob("*.md")) + list((ROOT / "plugins").rglob("*.md"))):
+    if {"worktrees", ".cache"} & set(f.relative_to(ROOT).parts):
+        continue  # autres branches (worktrees du clone) et caches : hors de cet arbre
+    txt = f.read_text(encoding="utf-8")
+    if any(s in txt for s in ("feature/00X-nom-court", "feature/<00X>-<slug>--", "origin feature/<spec-id>")):
+        stale.append(f.relative_to(ROOT).as_posix())
+ok("aucun ancien motif de branche prescrit dans .claude/ ni plugins/" + (f" ({stale})" if stale else ""), not stale)
+
 # 3. Scénarios benchmarks : structure (l'exécution est agentique — PROTOCOL-E2E Phase B)
 print("\n== benchmarks : scénarios valides ==")
 ok("test/benchmarks/ présent (README + scénarios)", (BENCH / "README.md").exists())

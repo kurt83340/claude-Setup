@@ -329,7 +329,9 @@ Rapport généré → tu suis les actions par priorité.
 1. Lire ROADMAP.md → choisir la prochaine feature
        ↓
 2. /spec "Export PDF"
-   → scaffold auto : specs/004-export-pdf/{research,spec,plan,tasks}.md
+   → ticket d'abord (outil de tickets), puis branche feature/<CLE>-004-export-pdf
+     dans son worktree .claude/worktrees/004-export-pdf (rules/git-workflow.md)
+   → scaffold auto, dans le worktree : specs/004-export-pdf/{research,spec,plan,tasks}.md
    → update ROADMAP.md auto
        ↓
 3. /conception 004-export-pdf
@@ -651,7 +653,7 @@ mode normal (les `allow`/`ask` du template existent pour ça).
 ## 📐 Conventions (source unique : STRUCTURE.md)
 
 - **Quand créer un fichier** (à la demande, JAMAIS préventivement) → [STRUCTURE.md § À créer quand ?](STRUCTURE.md#à-créer-quand-)
-- **Naming** (specs, ADR, réunions, docs reçus, idées, leçons, tags git) → [STRUCTURE.md § Conventions de naming](STRUCTURE.md#conventions-de-naming)
+- **Naming** (specs, ADR, réunions, docs reçus, idées, leçons, branches, tags git) → [STRUCTURE.md § Conventions de naming](STRUCTURE.md#conventions-de-naming)
 - **Diagrammes** (3 formats, où les placer) → [STRUCTURE.md § Convention diagrammes](STRUCTURE.md#convention-diagrammes)
 - **Statuts** : ROADMAP `[ ]`/`[~]`/`[x]` ↔ `status:` des specs → [STRUCTURE.md § ROADMAP](STRUCTURE.md#roadmapmd-vivant--exemple) · ADR → [§ ADR](STRUCTURE.md#adr--architecture-decision-record) · leçons / idées → leurs workflows ci-dessus
 
