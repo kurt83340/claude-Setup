@@ -1,0 +1,7 @@
+# Exceptions des règles génériques du garde-fou anti-fuite (test/test_fuites.py). Ce fichier n'est pas scanné.
+# Une ligne par exception : chemin | mot exact (le mot entier trouvé) | justification.
+# Chaque exception doit encore servir, sinon le test échoue : retirer la ligne quand le mot disparaît.
+# Les exceptions des motifs extérieurs vivent avec eux, hors du dépôt (voir test/test_fuites.py).
+
+EXAMPLES/acme-sync-erp-notion-docs/cadrage/tickets/JIRA-1234-export-clients.md | acme.atlassian.net | exemple fictif ACME (entreprise inventée), ticket de démonstration
+EXAMPLES/acme-sync-erp-notion-docs/cadrage/tickets/JIRA-1235-sync-stock.md | acme.atlassian.net | exemple fictif ACME (entreprise inventée), ticket de démonstration
