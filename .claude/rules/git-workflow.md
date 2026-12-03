@@ -2,36 +2,30 @@
 
 ## Commits — Conventional Commits
 
-Format : `<type>(<scope>): <description>`
+Format : `<type>(<scope>): <description>` (+ ` (<CLE>)` avec un outil de tickets)
 
-Types :
-
-- `feat` : nouvelle feature
-- `fix` : bug fix
-- `docs` : doc uniquement
-- `refactor` : refacto sans changement comportement
-- `test` : ajout/modif tests
-- `chore` : tooling, deps, config
-- `perf` : amélioration perf
+Types : `feat` (nouvelle feature) · `fix` · `docs` · `refactor` (sans changement de comportement) · `test` ·
+`chore` (tooling, deps, config) · `perf`
 
 Exemples :
 
 ```
-feat(api): add service-layer client for the external API
+feat(api): add service-layer client for the external API (DEMO-12)
 fix(client): handle 429 rate limit with exponential backoff
 docs(runbook): add rollback procedure
 ```
 
-## Branches
+## Branches — une branche = un worktree (`.claude/worktrees/<nom>`) = un ticket
 
-- `main` : prod-ready, protégée
-- `feature/00X-nom-court` : 1 spec = 1 branche (mapping `specs/00X-*`)
-- `fix/description-courte` : bug fixes
-- `hotfix/description` : urgences prod (merge direct dans main + tag)
+- `main` : prod-ready, protégée ; le dossier principal y reste
+- Outil de tickets : `<type>/<CLE>-<00X>-<slug>` (`feature/DEMO-12-004-export-csv`), `<CLE>` = le ticket le plus fin
+  servi (en général une PR = un ticket), donc créé avant la branche ; la barre de statut du template la lit
+- Sans outil : `<type>/<00X>-<slug>` ; `<00X>-` pour une spec seulement ; branche d'un robot (synchro…) : sans clé
+- `<type>` : `feature` (1 spec = 1 branche) · `fix` · `hotfix` (urgence prod : merge direct dans main + tag)
 
 ## PR / merge
 
-- 1 spec terminée = 1 PR
+- 1 spec terminée = 1 PR, titrée comme son commit, clé comprise
 - Squash merge (1 commit par feature dans main)
 - Description PR : lien vers `specs/00X-*/spec.md`
 - CI verte obligatoire (tests + lint + type check) — si le projet a une CI

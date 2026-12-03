@@ -45,7 +45,7 @@ mon-projet/
     │   ├── testing.md              # Python : framework, structure des tests, coverage (scopée *.py) — retirée par web-app
     │   ├── code-style-web.md       # TS/JS : outils + conventions (scopée *.ts/*.js…) — retirée par les profils Python
     │   ├── testing-web.md          # TS/JS : framework, structure des tests (scopée) — retirée par les profils Python
-    │   ├── git-workflow.md         # convention commits (Conventional Commits), branches, PRs, tags
+    │   ├── git-workflow.md         # convention commits (Conventional Commits), branches (une branche = un worktree = un ticket), PRs, tags
     │   ├── doc-lookup.md           # recherche de doc externe : context7 (MCP) → MCP docs → web — SOURCE UNIQUE
     │   ├── template-maintenance.md # invariants d'écriture de la doc (scopée `paths: .claude/docs/**`) — formats → skills, conventions → CE fichier
     │   └── (agent-teams.md)        # HÉRITÉE (plugin ≤ 1.1) — plus jamais posée : invariants injectés au spawn par le plugin ; `/agent-teams:team on|off` la retire
@@ -249,6 +249,7 @@ Test simple : « j'ai eu une idée » → `idees/` ; « voici la doc / le ticket
 | Tickets client         | `cadrage/tickets/<ID>-<titre>.md` (ex. `JIRA-1234-export-clients.md`) |
 | Idées perso            | `idees/YYYY-MM-DD-<titre-court>.md`                                   |
 | Leçons                 | entrée `## YYYY-MM-DD — <titre>` dans `lecons.md`                     |
+| Branches git           | `<type>/<CLE>-<00X>-<slug>` (`rules/git-workflow.md`)                 |
 | Tags git (déploiement) | `vYYYY.MM.DD-HHMM`                                                    |
 
 Dates ISO `YYYY-MM-DD` partout, liens relatifs. Numéros specs/ADR = max + 1, jamais réutilisés (en agent team : alloués par le lead seul).

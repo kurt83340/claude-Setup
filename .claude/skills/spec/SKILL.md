@@ -121,6 +121,15 @@ Si l'user va commencer la feature **tout de suite**, proposer de :
    règles de publication du projet (simulation, accord). Un ticket qu'on travaille ne reste pas au
    backlog : sinon il passerait directement de « à faire » à « terminé », sans trace du travail.
 
+4. Créer la branche de la spec dans son worktree, puis y faire un `cd` (`.claude/rules/git-workflow.md` :
+   une branche = un worktree = un ticket). Avec un outil de tickets, le ticket existe **avant** la
+   branche (le créer d'abord avec l'outil du projet) et sa clé entre dans le nom :
+
+   ```bash
+   git worktree add .claude/worktrees/00X-<kebab> -b feature/<CLE>-00X-<kebab>
+   # sans outil de tickets : -b feature/00X-<kebab>
+   ```
+
 ## Sortie attendue
 
 ```

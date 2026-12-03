@@ -141,18 +141,20 @@ Si la feature est issue d'une `.claude/docs/idees/YYYY-MM-DD-titre.md` :
 ```bash
 git status --short                      # relire : aucun fichier sensible / hors périmètre
 git add <fichiers de la feature> .claude/docs/
-git commit -m "feat(<spec-id>): <titre court>"
+git commit -m "feat(<spec-id>): <titre court> (<CLE>)"   # (<CLE>) : avec un outil de tickets
 ```
 
 **PR GitHub (si remote + `gh` dispo)** — règle git-workflow : **1 spec = 1 PR, squash merge** :
 
 ```bash
-git push -u origin feature/<spec-id>   # push = permission « ask » → confirmation user
-gh pr create --title "feat(<spec-id>): <titre court>" \
+git push -u origin "$(git branch --show-current)"   # branche de la spec, clé comprise ; push = « ask »
+gh pr create --title "feat(<spec-id>): <titre court> (<CLE>)" \
   --body "Spec : .claude/docs/specs/<spec-id>/spec.md · Tasks X/X ✅ · Tests : <résultat>"
 ```
 
 - CI verte obligatoire avant merge ; squash merge (1 commit par feature dans main).
+- PR fusionnée → retirer le worktree de la branche (une branche = un worktree) :
+  `git worktree remove .claude/worktrees/<nom>` (permission « ask »).
 - Pas de remote / pas de `gh` / solo sans PR → rester sur le commit local, et si release :
 
 ```bash

@@ -87,6 +87,9 @@ invisible : réservé aux sessions sans équipe.
   `SendMessage` avec `{"type": "shutdown_request"}`. Même règle qu'il ait été spawné à ton
   initiative (ex. via `/agent-teams:team`) ou à la demande de l'utilisateur (« lance-moi un agent
   front-end sur X ») : un teammate fini ne reste pas ouvert. Pas de session zombie.
+- Agent dont la définition n'a pas `SendMessage` dans `tools:` (ex. l'agent intégré
+  `claude-code-guide`) : il ne peut pas répondre au `shutdown_request` et reste ouvert → ferme-le
+  par `TaskStop`, avec son nom en `task_id`. Vécu le 2026-12-03.
 - Seule exception : une **étape suivante annoncée** dépend de lui (correction après review, suite
   prévue de sa tâche) → garde-le, dis-le à l'utilisateur, et ferme-le dès que cette étape est faite.
 - Teammate encore au travail → tu ne le fermes pas ; à la clôture, signale-le à l'utilisateur.
@@ -109,9 +112,13 @@ invisible : réservé aux sessions sans équipe.
 **Worktrees** (dès 2 teammates qui codent) — 1 teammate-codeur = 1 worktree :
 
 ```bash
-git worktree add .claude/worktrees/<teammate> -b feature/<00X>-<slug>--<teammate>
+git worktree add .claude/worktrees/<teammate> -b <branche>--<teammate>
 # après merge : git worktree remove .claude/worktrees/<teammate> && git worktree prune
 ```
+
+`<branche>` = la branche de la spec, clé du ticket comprise (`feature/<CLE>-<00X>-<slug>`, ou
+`feature/<00X>-<slug>` sans outil de tickets : `.claude/rules/git-workflow.md`) ; le suffixe
+`--<teammate>` la distingue sans changer de clé.
 
 Les worktrees vivent **dans le projet**, sous `.claude/worktrees/` (ignoré par git, là où l'option
 native `isolation` les mettait), jamais à côté du dépôt : l'utilisateur les retrouve avec le projet.
