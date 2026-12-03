@@ -12,14 +12,28 @@ nom de branche (`feature/DEMO-12-004-export-csv`), et une barre de statut géné
 afficher les niveaux de ticket au-dessus. Aucune migration : `/upgrade-template` (rule
 `git-workflow.md`, `.claude/CLAUDE.md`, skills `/spec`, `/feature`, `/feature-done`) ; une rule
 `git-workflow.md` retouchée sur ses lignes de branches sort en conflit signalé, jamais écrasée. La
-barre vit dans le dépôt du template (`statusline/`) et s'installe depuis lui. Plugin `agent-teams`
-1.2.8 : `claude plugin update agent-teams@claude-setup`.
+barre vit dans le dépôt du template (`statusline/`) et s'installe depuis lui ; ce dépôt, public, gagne
+un garde-fou anti-fuite (CI et hook pre-push). Plugin `agent-teams` 1.2.8 :
+`claude plugin update agent-teams@claude-setup`.
 
 ### Added — barre de statut générique (`statusline/`)
 
 - `statusline/` : barre de statut générique sur 3 lignes — dépôt, branche, worktree et PR ; niveaux
   de ticket remontés depuis la clé du nom de branche (réglages par outil, cache rafraîchi à part,
-  contrôles ⚠) ; jauge de contexte en tête de la 3ᵉ ligne ; garde-fou anti-fuite en CI.
+  contrôles ⚠) ; jauge de contexte en tête de la 3ᵉ ligne.
+
+### Added — garde-fou anti-fuite (dépôt du template seulement : il est public)
+
+- `test/test_fuites.py`, en CI : règles génériques, dans le code, qui refusent dans le contenu et le
+  nom des fichiers suivis (et des nouveaux fichiers non ignorés) un domaine GitHub Enterprise Cloud et
+  tout site Atlassian autre que `exemple.atlassian.net`. Les motifs propres à l'utilisateur restent
+  hors du dépôt : un fichier local (`CLAUDE_SETUP_FUITES`, défaut `~/.config/claude-setup/fuites.txt`)
+  et, en CI, le secret `FUITES_MOTIFS` (absent : règles génériques seules). Exceptions justifiées dans
+  `test/fuites-exceptions.txt` ; une exception qui ne sert plus fait échouer le test. La sortie ne
+  montre jamais un motif ni une trouvaille, seulement la règle et l'endroit.
+- Hook pre-push du dépôt du template (`test/hooks/pre-push`, jamais copié dans un projet) : lance le
+  garde-fou avant chaque push ; installé une fois par clone, depuis le clone principal
+  (`ln -sf ../../test/hooks/pre-push .git/hooks/pre-push`) ; indépendant de `pre-commit install`.
 
 ### Changed — un ticket = une PR = une branche ; une branche = un worktree
 
