@@ -1,0 +1,27 @@
+# Réglages de la barre de statut : partie tickets Jira (exemple, valeurs fictives).
+# À copier dans ~/.claude/statusline.toml (ou le chemin de CLAUDE_STATUSLINE_CONFIG), puis à adapter.
+# Sans ce fichier, la barre n'affiche aucune partie ticket. Aucun jeton ici : l'accès vient de ~/.netrc.
+
+[jira]
+site = "https://exemple.atlassian.net"   # liens des clés ; l'API aussi, sauf CLAUDE_STATUSLINE_JIRA_API
+motif = '\bDEMO-\d+\b'                   # obligatoire : les clés de TES projets (ex. '\b(DEMO|ESSAI)-\d+\b')
+delai = 2.0                              # secondes par appel à l'API (dans le rafraîchissement détaché)
+
+[racine]                                 # la racine déclarée par chaque dépôt, lue à son sommet git
+fichier = ".claude/jira.toml"            # ex. contenu : action = "DEMO-1"
+cle = "action"
+
+[cache]
+dossier = "~/.cache/claude-statusline"
+duree_ticket = 600                       # secondes : un ticket lu
+duree_echec = 120                        # secondes : 401, 404, délai dépassé, réseau, redirection
+
+# Type Jira → libellé et icône. `racine = true` arrête la remontée des `parent` à ce niveau.
+# Un type absent d'ici s'affiche avec l'icône neutre, jamais deviné.
+[types]
+"Epic" = { libelle = "Projet", icone = "🎯", racine = true }
+"Story" = { libelle = "Jalon", icone = "🏁" }
+"Sub-task" = { libelle = "Tâche", icone = "✅" }
+
+[neutre]
+icone = "🎫"                             # type absent de [types], ou pas encore lu

@@ -46,6 +46,9 @@ jobs:
       - name: Phase 0 x 6 profils (harnais jetables — init reelle rsync/render/cleanup/verify)
         run: python3 test/phase0-harness.py
 
+      - name: Barre de statut (git, tickets Jira sur un faux serveur local, rendu, durée)
+        run: python3 test/test_statusline.py
+
       # Motifs propres à l'organisation : hors du dépôt, dans le secret FUITES_MOTIFS (absent : règles
       # génériques seules). Le script n'écrit jamais un motif ni ce qu'il trouve.
       - name: Garde-fou anti-fuite (dépôt public — règles génériques + secret FUITES_MOTIFS)
