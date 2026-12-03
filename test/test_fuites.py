@@ -15,9 +15,11 @@ Même format pour les deux, une entrée par ligne (valeurs fictives) :
     # un commentaire
     \\bDEMO-\\d+                                  un motif : expression régulière Python
     (?i)\\bdemo-org\\b                            `(?i)` en tête : sans casse
+    \\b(DEMO|ESSAI)-\\d+                          un motif peut contenir des « | » sans espaces
     docs/exemple.md | DEMO-12 | ticket fictif    une exception : chemin | mot exact | justification
 
-Une ligne qui a deux « | » est une exception, toute autre ligne un motif. Le « mot exact » est le mot
+Une ligne qui contient deux fois « | » entouré d'espaces ( | ) est une exception ; toute autre ligne
+est un motif, dont l'alternance s'écrit sans espaces autour du « | ». Le « mot exact » est le mot
 entier qui contient la trouvaille. Une exception qui ne sert plus fait échouer le test.
 
 Sortie : ni un motif, ni une trouvaille, ni un mot d'exception ne sont jamais écrits, seulement le nom
@@ -63,8 +65,8 @@ def lire(texte, source, premier=1):
         s = ligne.strip()
         if not s or s.startswith("#"):
             continue
-        if s.count("|") >= 2:
-            champs = [c.strip() for c in s.split("|", 2)]
+        if s.count(" | ") >= 2:  # « | » sans espaces : l'alternance d'un motif
+            champs = [c.strip() for c in s.split(" | ", 2)]
             if all(champs):
                 exceptions[(champs[0], champs[1])] = f"{source}, ligne {n}"
             else:
@@ -126,12 +128,15 @@ if not os.environ.get("FUITES_SANS_AUTOTEST"):
     acceptes = ["https://exemple" + ".atlassian" + ".net/browse/DEMO-12", "DEMO-12", "github.com/exemple/depot"]
     ok("règles génériques : le site d'exemple, une clé DEMO, github.com acceptés",
        not any(trouver(s, GENERIQUES) for s in acceptes))
-    r, e, err = lire("# commentaire\n\\bZZQ-\\d+\n(?i)\\bzzorg\\b\ndocs/x.md | ZZQ-1 | essai\n[invalide\n", "essai")
-    ok("format extérieur : 2 motifs, 1 exception, 1 erreur qui ne cite pas le motif",
-       [n for n, _ in r] == ["règle extérieure 1", "règle extérieure 2"] and list(e) == [("docs/x.md", "ZZQ-1")]
+    r, e, err = lire("# commentaire\n\\bZZQ-\\d+\n(?i)\\bzzorg\\b\n\\b(ZZA|ZZB|ZZC)-\\d+\n"
+                     "docs/x.md | ZZQ-1 | essai\n[invalide\n", "essai")
+    ok("format extérieur : 3 motifs (dont une alternance « a|b|c »), 1 exception, 1 erreur sans le motif",
+       [n for n, _ in r] == ["règle extérieure 1", "règle extérieure 2", "règle extérieure 3"]
+       and list(e) == [("docs/x.md", "ZZQ-1")]
        and len(err) == 1 and "invalide" in err[0] and "[" not in err[0].split(":")[-1])
-    ok("motifs extérieurs : trouvés, avec ou sans casse",
-       {n for n, _, _ in trouver("voir ZZQ-12 et ZzOrg", r)} == {"règle extérieure 1", "règle extérieure 2"})
+    ok("motifs extérieurs : trouvés, avec ou sans casse, alternance comprise",
+       {n for n, _, _ in trouver("voir ZZQ-12, ZzOrg et ZZB-4", r)}
+       == {"règle extérieure 1", "règle extérieure 2", "règle extérieure 3"})
     # Bout en bout : un motif extérieur qui trouve quelque chose dans le dépôt ne s'affiche jamais.
     with tempfile.TemporaryDirectory() as td:
         f = Path(td) / "fuites.txt"
