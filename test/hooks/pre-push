@@ -1,0 +1,13 @@
+#!/bin/sh
+# Hook pre-push du dépôt du template (public) : le garde-fou anti-fuite avant tout push.
+# Propre à ce dépôt : test/ n'est jamais copié dans un projet.
+# Installation, une fois par clone, depuis la racine du clone principal (les worktrees partagent ses hooks) :
+#   ln -sf ../../test/hooks/pre-push .git/hooks/pre-push
+# Motifs du poste, facultatifs et hors du dépôt : ~/.config/claude-setup/fuites.txt (voir test/test_fuites.py).
+# Indépendant de `pre-commit install`, qui ne pose que .git/hooks/pre-commit (gitleaks).
+racine=$(git rev-parse --show-toplevel) || exit 1
+if [ ! -f "$racine/test/test_fuites.py" ]; then
+  echo "pre-push : pas de test/test_fuites.py sur cette branche, garde-fou sauté" >&2
+  exit 0
+fi
+exec python3 "$racine/test/test_fuites.py" </dev/null
