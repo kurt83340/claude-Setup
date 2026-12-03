@@ -190,9 +190,9 @@ def cas_branches_maison(TAGS, target_v):
     ok("convention cible déposée à côté (.template : clé du ticket dans le nom de branche) + REPORT.md",
        tpl.is_file() and "<type>/<CLE>-<00X>-<slug>" in tpl.read_text(encoding="utf-8")
        and (aside / "REPORT.md").is_file())
-    ok("le reste de la méthode est mis à jour (.claude/CLAUDE.md : une branche = un worktree = un ticket)",
+    ok("le reste de la méthode est mis à jour (.claude/CLAUDE.md : un ticket = une PR = une branche)",
        acts.get(".claude/CLAUDE.md") == "update"
-       and "une branche = un worktree = un ticket" in (p / ".claude/CLAUDE.md").read_text(encoding="utf-8").lower())
+       and "un ticket = une pr = une branche" in (p / ".claude/CLAUDE.md").read_text(encoding="utf-8").lower())
 
 
 try:

@@ -101,9 +101,10 @@ git status --short > /dev/null 2>&1 && echo "✅ repo git" || echo "❌ pas un r
 git worktree add .claude/worktrees/<teammate> -b <branche>--<teammate>
 ```
 
-`<branche>` = celle de la spec, clé du ticket comprise (`feature/<CLE>-<00X>-<slug>` ;
-`.claude/rules/git-workflow.md`). Toujours sous `.claude/worktrees/` du projet (ignoré par git),
-jamais à côté du dépôt.
+`<branche>` = la branche du ticket (`feature/<CLE>-<00X>-<slug>` ; `.claude/rules/git-workflow.md`) :
+chaque teammate a sa sous-branche `--<teammate>`, même clé, fusionnée dans celle du ticket (git refuse
+une branche ouverte dans deux worktrees). Toujours sous `.claude/worktrees/` du projet (ignoré par
+git), jamais à côté du dépôt.
 
 1 worktree par codeur. `reviewer` (lecture seule) : pas de worktree — il lit le repo
 principal et les worktrees.
@@ -148,8 +149,8 @@ code-map ; décision structurante → `/adr` ; avancement → tasks natives + RO
 
 ## Étape 7 — Merge + vérif
 
-Un teammate a fini SA branche → review (reviewer ou toi) → merge dans la branche
-d'intégration → **tests après CHAQUE merge** (jamais deux merges sans vert entre).
+Un teammate a fini SA sous-branche → review (reviewer ou toi) → merge dans la branche
+du ticket → **tests après CHAQUE merge** (jamais deux merges sans vert entre).
 Rapport débriefé + branche mergée → ferme ce teammate (`SendMessage` `{"type": "shutdown_request"}`),
 sauf si une étape suivante annoncée dépend de lui.
 

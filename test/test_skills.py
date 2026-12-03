@@ -129,24 +129,27 @@ ok("HANDOFF.md template : § Continuation State (5 clés)",
 ok("skill handoff : compose le Continuation State",
    "## Continuation State" in (SKILLS / "handoff" / "SKILL.md").read_text(encoding="utf-8"))
 
-# 2b. Convention de branche (1.9.0) : une branche = un worktree = un ticket, clé du ticket dans le nom
+# 2b. Convention de branche (1.9.0) : un ticket = une PR = une branche ; une branche = un worktree
 print("\n== convention de branche (1.9.0) ==")
 gw_t = (ROOT / ".claude" / "rules" / "git-workflow.md").read_text(encoding="utf-8")
 ok("git-workflow : <type>/<CLE>-<00X>-<slug>, repli sans outil de tickets, branche de robot sans clé",
-   all(s in gw_t for s in ("une branche = un worktree", "<type>/<CLE>-<00X>-<slug>", "<type>/<00X>-<slug>", "robot"))
+   all(s in gw_t for s in ("un ticket = une PR = une branche ; une branche = un worktree", "<type>/<CLE>-<00X>-<slug>",
+                           "<type>/<00X>-<slug>", "robot", "créé avant la branche"))
    and "feature/00X-nom-court" not in gw_t)
 ok("git-workflow : la clé finit le sujet du commit et le titre de la PR",
    "(<CLE>)" in gw_t and "(DEMO-12)" in gw_t and "clé comprise" in gw_t)
 ok("git-workflow : clé de forme PROJET-123 ; spec en plusieurs PR → une branche, un ticket, une PR par morceau",
-   "forme `PROJET-123`" in gw_t and "une PR par morceau, même `00X`" in gw_t and "1 branche = 1 PR" in gw_t
+   "forme `PROJET-123`" in gw_t and "une PR par morceau, même `00X`" in gw_t
+   and "sous-branches `<branche>--<x>` (même clé" in gw_t
    and "1 spec terminée = 1 PR" not in gw_t)
 ok("modèle HANDOFF : ligne Branche à clé du ticket", "**Branche** : `{{<type>/<CLE>-<00X>-<slug> | main}}`" in ho_t)
 idx_t = (ROOT / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
-ok(".claude/CLAUDE.md : une branche = un worktree = un ticket, ticket créé avant sa branche",
-   "Une branche = un worktree = un ticket" in idx_t and "avant sa branche" in idx_t)
+ok(".claude/CLAUDE.md : un ticket = une PR = une branche ; une branche = un worktree",
+   "Un ticket = une PR = une branche ; une branche = un worktree" in idx_t)
 spec_s = (SKILLS / "spec" / "SKILL.md").read_text(encoding="utf-8")
-ok("/spec : ticket, puis worktree, puis fichiers écrits dans le worktree (sans stash)",
-   "-b feature/<CLE>-00X-<kebab>" in spec_s and "git worktree add .claude/worktrees/" in spec_s
+ok("/spec : selon `git remote` ; avec remote : ticket, puis worktree, puis fichiers écrits dans le worktree",
+   "Dépôt sans remote" in spec_s and "Dépôt avec un remote" in spec_s
+   and "-b feature/<CLE>-00X-<kebab>" in spec_s and "git worktree add .claude/worktrees/" in spec_s
    and "stash" not in spec_s and 0 < spec_s.find("## Étape 2bis") < spec_s.find("## Étape 3"))
 fd_s = (SKILLS / "feature-done" / "SKILL.md").read_text(encoding="utf-8")
 ok("/feature-done : pousse la branche courante (clé comprise), PR titrée avec la clé, worktree retiré",

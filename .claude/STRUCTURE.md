@@ -45,7 +45,7 @@ mon-projet/
     │   ├── testing.md              # Python : framework, structure des tests, coverage (scopée *.py) — retirée par web-app
     │   ├── code-style-web.md       # TS/JS : outils + conventions (scopée *.ts/*.js…) — retirée par les profils Python
     │   ├── testing-web.md          # TS/JS : framework, structure des tests (scopée) — retirée par les profils Python
-    │   ├── git-workflow.md         # convention commits (Conventional Commits), branches (une branche = un worktree = un ticket), PRs, tags
+    │   ├── git-workflow.md         # convention commits (Conventional Commits), branches (un ticket = une PR = une branche ; une branche = un worktree), PRs, tags
     │   ├── doc-lookup.md           # recherche de doc externe : context7 (MCP) → MCP docs → web — SOURCE UNIQUE
     │   ├── template-maintenance.md # invariants d'écriture de la doc (scopée `paths: .claude/docs/**`) — formats → skills, conventions → CE fichier
     │   └── (agent-teams.md)        # HÉRITÉE (plugin ≤ 1.1) — plus jamais posée : invariants injectés au spawn par le plugin ; `/agent-teams:team on|off` la retire

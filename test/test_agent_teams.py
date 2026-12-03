@@ -91,8 +91,9 @@ try:
        "shutdown_request" in out["additionalContext"] and "user-owned" not in out["additionalContext"])
     ok("§ Lead : agent sans SendMessage (claude-code-guide) fermé par TaskStop avec son nom (1.2.8)",
        "TaskStop" in out["additionalContext"] and "claude-code-guide" in out["additionalContext"])
-    ok("§ Lead : branche du worktree = celle de la spec, clé du ticket comprise (1.2.8)",
-       "-b <branche>--<x>" in out["additionalContext"] and "feature/<CLE>-<00X>-<slug>" in out["additionalContext"]
+    ok("§ Lead : worktree d'un teammate = sous-branche de la branche du ticket, même clé (1.2.8)",
+       "-b <branche>--<x>" in out["additionalContext"] and "feature/<CLE>-<00X>-<slug>--<x>" in out["additionalContext"]
+       and "sous-branche" in out["additionalContext"]
        and "feature/<00X>-<slug>--<x>" not in out["additionalContext"])
     ok("skills : § Teammate (charge-la avec l'outil Skill) et § Lead (la mission les nomme) injectés",
        "outil `Skill`" in ui["prompt"].split(HEAD, 1)[1] and "skills à charger" in out["additionalContext"])
@@ -213,8 +214,9 @@ skill = (PLUGIN / "skills" / "team" / "SKILL.md").read_text(encoding="utf-8")
 ok("SKILL /team : TaskStop permis (allowed-tools) et dit pour l'agent sans SendMessage (1.2.8)",
    any(l.startswith("allowed-tools:") and "TaskStop" in l for l in skill.splitlines())
    and "TaskStop" in skill.split("## Étape 8", 1)[-1])
-ok("protocole et SKILL /team : branche des worktrees = celle de la spec + --<teammate>, plus feature/<00X>-<slug>--",
+ok("protocole et SKILL /team : sous-branche --<teammate> de la branche du ticket, plus feature/<00X>-<slug>--",
    "-b <branche>--<teammate>" in proto and "-b <branche>--<teammate>" in skill
+   and "sous-branche" in proto and "sous-branche" in skill
    and "feature/<00X>-<slug>--" not in proto + skill and "TaskStop" in proto)
 idx = (ROOT / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
 ok(".claude/CLAUDE.md : la consigne d'un agent nomme les skills à charger (1.2.5)", "outil `Skill`" in idx)

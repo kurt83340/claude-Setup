@@ -10,9 +10,9 @@ argument-hint: "<id-optionnel> <titre>"
 
 > **Quand ne PAS utiliser** : le plan d'une spec existante → `/conception` · dérouler toute la
 > chaîne d'une traite → `/feature` · petite modif/bugfix → pas de spec (commit + CHANGELOG).
-> **Réversibilité** : 🟠 crée le ticket (outil de tickets, après accord), la branche et son worktree,
-> `specs/00X-slug/` (4 fichiers) + 1 ligne ROADMAP — undo : `git worktree remove` puis
-> `git branch -D` de la branche ; le ticket s'annule dans son outil.
+> **Réversibilité** : 🟠 crée le ticket (outil de tickets, après accord), la branche et son worktree
+> (dépôt avec remote), `specs/00X-slug/` (4 fichiers) + 1 ligne ROADMAP — undo : `git worktree remove`
+> puis `git branch -D` de la branche ; le ticket s'annule dans son outil.
 
 Ton rôle : créer le dossier `.claude/docs/specs/00X-titre/` avec ses 4 fichiers prêts à remplir, et update ROADMAP.
 
@@ -52,11 +52,15 @@ Via AskUserQuestion :
 2. **Description en 1 phrase** : pour spec.md le user story
 3. **Phase ROADMAP** : à quelle phase elle appartient (Phase 1 MVP, Phase 2, ...)
 
-## Étape 2bis — Ticket, puis branche dans son worktree (avant d'écrire)
+## Étape 2bis — Où écrire la spec : selon le dépôt (`git remote`)
 
-Les fichiers de la spec (Étapes 3 à 5, ROADMAP et HANDOFF compris) s'écrivent **dans le worktree de
-sa branche**, jamais dans le dossier principal, qui reste sur `main` (`.claude/rules/git-workflow.md` :
-une branche = un worktree = un ticket). Dans cet ordre :
+**Dépôt sans remote** (`git remote` vide : dossier de pilotage, commits directs sur `main`) : spec,
+ROADMAP et HANDOFF s'écrivent sur `main`, dans le dossier principal ; seul le code part ensuite dans
+une branche, avec son ticket et son worktree. Passer à l'Étape 3.
+
+**Dépôt avec un remote** (PR) : les fichiers de la spec (Étapes 3 à 5, ROADMAP et HANDOFF compris)
+s'écrivent **dans le worktree de sa branche**, jamais dans le dossier principal, qui reste sur `main`
+(`.claude/rules/git-workflow.md`). Dans cet ordre :
 
 1. **Ticket** (projet suivi dans un outil de tickets) : il existe avant la branche. Le créer avec
    l'outil du projet, selon ses règles de publication (simulation, accord), et noter sa clé (`DEMO-12`).
@@ -147,9 +151,9 @@ Si l'user va commencer la feature **tout de suite**, proposer de :
 ```
 ✅ Feature 004-pagination-cursor scaffoldée
 
-🌳 Branche feature/DEMO-12-004-pagination-cursor, worktree .claude/worktrees/004-pagination-cursor
+🌳 Branche feature/DEMO-12-004-pagination-cursor, worktree .claude/worktrees/004-pagination-cursor (dépôt avec remote)
 
-📂 Fichiers créés (dans le worktree) :
+📂 Fichiers créés (dans le worktree ; sans remote : sur main) :
   - .claude/docs/specs/004-pagination-cursor/research.md
   - .claude/docs/specs/004-pagination-cursor/spec.md
   - .claude/docs/specs/004-pagination-cursor/plan.md
@@ -168,6 +172,6 @@ Si l'user va commencer la feature **tout de suite**, proposer de :
 
 - ❌ Skip la numérotation continue (toujours max + 1, jamais reset)
 - ❌ Créer la spec sans update ROADMAP (= drift)
-- ❌ Écrire la spec dans le dossier principal, puis créer le worktree (il ne la verrait pas)
+- ❌ Dépôt avec remote : écrire la spec dans le dossier principal, puis créer le worktree (il ne la verrait pas)
 - ❌ Remplir directement les fichiers sans demander au user
 - ❌ Démarrer le code AVANT d'avoir au minimum spec.md + plan.md remplis

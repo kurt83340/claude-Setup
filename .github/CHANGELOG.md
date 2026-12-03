@@ -7,13 +7,13 @@ Versions du **template lui-même** — distinct du CHANGELOG d'un projet génér
 
 ## [1.9.0] — 2026-12-03
 
-Une branche = un worktree = un ticket : la clé du ticket servi entre dans le nom de branche
-(`feature/DEMO-12-004-export-csv`), et une barre de statut générique la lit pour afficher les niveaux
-de ticket au-dessus. Aucune migration : `/upgrade-template` (rule `git-workflow.md`, `.claude/CLAUDE.md`,
-skills `/spec`, `/feature`, `/feature-done`) ; une rule `git-workflow.md` retouchée sur ses lignes de
-branches sort en conflit signalé, jamais écrasée. La barre vit dans le dépôt du template
-(`statusline/`) et s'installe depuis lui. Plugin `agent-teams` 1.2.8 :
-`claude plugin update agent-teams@claude-setup`.
+Un ticket = une PR = une branche ; une branche = un worktree : la clé du ticket servi entre dans le
+nom de branche (`feature/DEMO-12-004-export-csv`), et une barre de statut générique la lit pour
+afficher les niveaux de ticket au-dessus. Aucune migration : `/upgrade-template` (rule
+`git-workflow.md`, `.claude/CLAUDE.md`, skills `/spec`, `/feature`, `/feature-done`) ; une rule
+`git-workflow.md` retouchée sur ses lignes de branches sort en conflit signalé, jamais écrasée. La
+barre vit dans le dépôt du template (`statusline/`) et s'installe depuis lui. Plugin `agent-teams`
+1.2.8 : `claude plugin update agent-teams@claude-setup`.
 
 ### Added — barre de statut générique (`statusline/`)
 
@@ -21,54 +21,59 @@ branches sort en conflit signalé, jamais écrasée. La barre vit dans le dépô
   de ticket remontés depuis la clé du nom de branche (réglages par outil, cache rafraîchi à part,
   contrôles ⚠) ; jauge de contexte en tête de la 3ᵉ ligne ; garde-fou anti-fuite en CI.
 
-### Changed — une branche = un worktree = un ticket, clé du ticket dans le nom de branche
+### Changed — un ticket = une PR = une branche ; une branche = un worktree
 
 - `.claude/rules/git-workflow.md` : projet suivi dans un outil de tickets (Jira, Linear, GitHub
   Issues…) → `<type>/<CLE>-<00X>-<slug>`, où `<CLE>` est la clé, telle que l'outil l'écrit (forme
-  `PROJET-123`), du ticket le plus fin servi par la branche (en général une PR = un ticket) : le ticket
-  existe avant la branche. Sans outil de tickets :
-  `<type>/<00X>-<slug>`, inchangé ; `<00X>-` pour une spec seulement ; branche d'un robot (synchro
-  automatique…) : sans clé. La clé finit aussi le sujet du commit et le titre de la PR
+  `PROJET-123`), du ticket le plus fin servi par la branche : le ticket existe avant la branche. Sans
+  outil de tickets : `<type>/<00X>-<slug>`, inchangé ; `<00X>-` pour une spec seulement ; branche d'un
+  robot (synchro automatique…) : sans clé. La clé finit aussi le sujet du commit et le titre de la PR
   (`feat(api): … (DEMO-12)`). Remplace `feature/00X-nom-court`, `fix/description-courte`,
   `hotfix/description`.
-- Une spec livrée en plusieurs PR : une branche, un ticket et une PR par morceau, même `00X`.
-  « 1 spec = 1 branche » et « 1 spec terminée = 1 PR » deviennent « `feature` : une spec (`00X`) ;
-  livrée en plusieurs PR → une branche, un ticket et une PR par morceau, même `00X` » et « 1 branche =
-  1 PR » (squash : 1 commit par PR dans main) — `git-workflow.md`, `/feature-done` (description,
+- Plusieurs agents sur un même ticket : des sous-branches `<branche>--<x>` qui portent la même clé,
+  chacune dans son worktree, fusionnées dans la branche du ticket (git refuse qu'une branche soit
+  ouverte dans deux worktrees : « already used by worktree »).
+- Une spec livrée en plusieurs PR : « 1 spec = 1 branche » et « 1 spec terminée = 1 PR » deviennent
+  « `feature` : une spec (`00X`) ; livrée en plusieurs PR → une branche, un ticket et une PR par
+  morceau, même `00X` » (squash : 1 commit par PR) — `git-workflow.md`, `/feature-done` (description,
   Étape 8), modèle `conception/tasks.md` (règle de découpe).
-- Modèle `.claude/docs/HANDOFF.md` : `**Branche** : {{<type>/<CLE>-<00X>-<slug> | main}}` (nouveaux projets ;
-  un HANDOFF existant est réécrit par `/handoff` depuis la branche courante).
+- Modèle `.claude/docs/HANDOFF.md` : `**Branche** : {{<type>/<CLE>-<00X>-<slug> | main}}` (nouveaux
+  projets ; un HANDOFF existant est réécrit par `/handoff` depuis la branche courante).
+- `.claude/CLAUDE.md` (« Façon de travailler ») : « Un ticket = une PR = une branche ; une branche = un
+  worktree » ; toute branche de travail a son worktree `.claude/worktrees/<sujet>` (la 1.8.3 le
+  réservait au cas d'une autre session active ou d'un dossier principal à garder sur `main`).
 - Budget auto-chargé tenu sous 8k (template vierge 7,8k ; projet grossi, après upgrade, < 8k) :
-  `git-workflow.md` donne ses types de commit sur une ligne et un exemple de moins ; dans
-  `.claude/CLAUDE.md`, la ligne worktree est resserrée et la ligne « Agents » renvoie à elle pour la
-  commande. Un projet qui a retouché sa liste de types reçoit un conflit signalé.
-- `.claude/CLAUDE.md` (« Façon de travailler ») : le ticket se crée avant sa branche, qui porte sa clé ;
-  toute branche de travail a son worktree `.claude/worktrees/<sujet>` (la 1.8.3 le réservait au cas
-  d'une autre session active ou d'un dossier principal à garder sur `main`).
-- `/spec` (nouvelle Étape 2bis) : ticket, puis branche `feature/<CLE>-00X-<kebab>` dans son worktree
-  `.claude/worktrees/00X-<kebab>`, puis spec, ROADMAP et HANDOFF écrits directement dans ce worktree
-  (un worktree neuf part du dernier commit : un fichier écrit avant lui resterait dans le dossier
-  principal) ; le numéro `00X` regarde aussi les noms de branche ; réversibilité 🟠 (ticket).
-  `/feature` (pipeline standard) : code sur la branche de la spec, dans son worktree. `/feature-done` (Étape 8) : pousse la branche courante
-  (`git push -u origin "$(git branch --show-current)"`, au lieu de `feature/<spec-id>` qui n'existe
-  plus), commit et PR titrés avec la clé, worktree retiré après la fusion.
+  `git-workflow.md` donne ses types de commit sur une ligne et un seul exemple ; dans
+  `.claude/CLAUDE.md`, la ligne worktree est resserrée, la ligne « Agents » renvoie à elle pour la
+  commande, et « le ticket se crée avant sa branche » n'est dit qu'une fois, dans `git-workflow.md`. Un
+  projet qui a retouché sa liste de types reçoit un conflit signalé.
+- `/spec` (nouvelle Étape 2bis, selon `git remote`) : dépôt avec un remote (PR) → ticket, puis branche
+  `feature/<CLE>-00X-<kebab>` dans son worktree `.claude/worktrees/00X-<kebab>`, puis spec, ROADMAP et
+  HANDOFF écrits directement dans ce worktree (un worktree neuf part du dernier commit) ; dépôt sans
+  remote (dossier de pilotage, commits directs sur `main`) → spec, ROADMAP et HANDOFF sur `main`, seul
+  le code part ensuite dans une branche avec son ticket et son worktree. Le numéro `00X` regarde aussi
+  les noms de branche ; réversibilité 🟠 (ticket).
+- `/feature` (pipeline standard) : code sur la branche de la spec, dans son worktree. `/feature-done`
+  (Étape 8) : pousse la branche courante (`git push -u origin "$(git branch --show-current)"`, au lieu
+  de `feature/<spec-id>` qui n'existe plus), commit et PR titrés avec la clé, worktree retiré après la
+  fusion.
 - `USAGE.md` (workflow d'une feature, conventions) et `STRUCTURE.md` (naming : ligne « Branches git »).
 - Tests : `test/test_skills.py` (convention de branche, plus aucun ancien motif dans `.claude/` ni
-  `plugins/`) ; `test/test_upgrade.py` (2b : rule retouchée sur ses lignes de branches → conflit
-  signalé, fichier gardé octet pour octet, convention déposée en `.template` ; retouchée ailleurs →
-  fusion propre qui reçoit la convention).
+  `plugins/`) ; `test/test_upgrade.py` (`cas_branches_maison` : rule retouchée sur ses lignes de
+  branches → conflit signalé, fichier gardé octet pour octet, convention déposée en `.template` ;
+  retouchée ailleurs → fusion propre qui reçoit la convention).
 
 ### Changed — `agent-teams` 1.2.8
 
-- Worktrees des teammates : `git worktree add .claude/worktrees/<x> -b <branche>--<x>`, où
-  `<branche>` est celle de la spec, clé du ticket comprise : `feature/<CLE>-<00X>-<slug>--<x>` (sans
-  outil de tickets : sans clé) (`invariants.md` § Lead, `protocole.md`, `SKILL.md` Étape 3) ; remplace
-  `feature/<00X>-<slug>--<x>`.
+- Worktrees des teammates : `git worktree add .claude/worktrees/<x> -b <branche>--<x>`, sous-branche
+  de la branche du ticket, même clé (`feature/<CLE>-<00X>-<slug>--<x>` ; sans outil de tickets : sans
+  clé), fusionnée dans celle-ci (`invariants.md` § Lead, `protocole.md`, `SKILL.md` Étapes 3 et 7) ;
+  remplace `feature/<00X>-<slug>--<x>`.
 - Un agent dont la définition n'a pas `SendMessage` (ex. l'agent intégré `claude-code-guide`) ne peut
   pas répondre à un `shutdown_request` : le lead le ferme par `TaskStop`, avec son nom en `task_id`
   (`invariants.md` § Lead, `protocole.md` § Cycle de vie, `SKILL.md` Étape 8 et `allowed-tools`).
   Vécu le 2026-12-03.
-- `test/test_agent_teams.py` : § Lead injecté dit `TaskStop` et la branche à clé.
+- `test/test_agent_teams.py` : § Lead injecté dit `TaskStop` et la sous-branche à clé.
 
 ## [1.8.3] — 2026-12-02
 

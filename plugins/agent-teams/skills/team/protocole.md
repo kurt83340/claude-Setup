@@ -116,9 +116,10 @@ git worktree add .claude/worktrees/<teammate> -b <branche>--<teammate>
 # après merge : git worktree remove .claude/worktrees/<teammate> && git worktree prune
 ```
 
-`<branche>` = la branche de la spec, clé du ticket comprise (`feature/<CLE>-<00X>-<slug>`, ou
-`feature/<00X>-<slug>` sans outil de tickets : `.claude/rules/git-workflow.md`) ; le suffixe
-`--<teammate>` la distingue sans changer de clé.
+`<branche>` = la branche du ticket (`feature/<CLE>-<00X>-<slug>`, ou `feature/<00X>-<slug>` sans
+outil de tickets : `.claude/rules/git-workflow.md`). Plusieurs agents sur un même ticket : chacun sa
+sous-branche `--<teammate>`, qui porte la même clé, dans son worktree, fusionnée dans la branche du
+ticket. Git refuse d'ouvrir une même branche dans deux worktrees (« already used by worktree »).
 
 Les worktrees vivent **dans le projet**, sous `.claude/worktrees/` (ignoré par git, là où l'option
 native `isolation` les mettait), jamais à côté du dépôt : l'utilisateur les retrouve avec le projet.
