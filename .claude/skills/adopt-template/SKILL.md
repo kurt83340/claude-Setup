@@ -28,7 +28,7 @@ jamais écrasé.
 # excludes ANCRÉS (« / » initial) : sans lui, rsync écarte ces noms à TOUS les niveaux
 rsync -av --ignore-existing \
   --exclude='/EXAMPLES/' --exclude='/test/' --exclude='/.github/' \
-  --exclude='/plugins/' --exclude='/.claude-plugin/' \
+  --exclude='/plugins/' --exclude='/.claude-plugin/' --exclude='/statusline/' \
   --exclude='/.git' --exclude='/README.md' --exclude='/.env.example' \
   /chemin/vers/template/ .
 

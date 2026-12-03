@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = (".github/README.md", ".claude/USAGE.md", ".claude/skills/adopt-template/SKILL.md")
 NESTED = (".claude/skills/README.md", ".claude/agents/README.md", ".claude/docs/adr/README.md",
           ".claude/docs/specs/README.md")
-MAINTENANCE = ("EXAMPLES", "test", ".github", "plugins", ".claude-plugin", ".git")
+MAINTENANCE = ("EXAMPLES", "test", ".github", "plugins", ".claude-plugin", ".git", "statusline")
 PASS = FAIL = 0
 
 

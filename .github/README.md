@@ -19,7 +19,7 @@ Base standard pour démarrer un projet (automatisation n8n, app Python, web app,
 
 ```bash
 rsync -av --exclude='/EXAMPLES/' --exclude='/test/' --exclude='/.github/' --exclude='/.git' \
-  --exclude='/plugins/' --exclude='/.claude-plugin/' \
+  --exclude='/plugins/' --exclude='/.claude-plugin/' --exclude='/statusline/' \
   ./ /chemin/vers/mon-projet/
 cd /chemin/vers/mon-projet
 claude   # puis, dans la session : /init-from-template

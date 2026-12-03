@@ -51,7 +51,7 @@ from pathlib import Path
 
 DEFAULT_SOURCE = "https://github.com/kurt83340/claude-Setup"
 # Dossiers du dépôt template qui ne vont jamais dans un projet (rsync documenté + strip de l'init)
-EXCLUDE_TOP = {"EXAMPLES", "test", ".github", ".git", "plugins", ".claude-plugin"}
+EXCLUDE_TOP = {"EXAMPLES", "test", ".github", ".git", "plugins", ".claude-plugin", "statusline"}
 # Fichiers de MÉTHODE soumis à la mise à jour (la doc projet .claude/docs/ n'en fait jamais partie)
 SCOPE_PREFIXES = (".claude/hooks/", ".claude/skills/", ".claude/agents/", ".claude/rules/")
 SCOPE_FILES = (".claude/settings.json", ".claude/CLAUDE.md", ".claude/USAGE.md",

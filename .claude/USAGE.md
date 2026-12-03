@@ -11,7 +11,7 @@
 ```bash
 # 1. Copier le template (exclut l'exemple ACME, test, la CI, et la source plugins/marketplace)
 rsync -av --exclude='/EXAMPLES/' --exclude='/test/' --exclude='/.github/' --exclude='/.git' \
-  --exclude='/plugins/' --exclude='/.claude-plugin/' \
+  --exclude='/plugins/' --exclude='/.claude-plugin/' --exclude='/statusline/' \
   /chemin/vers/template/ /chemin/vers/mon-nouveau-projet/
 
 # 2. Aller dedans
@@ -101,7 +101,7 @@ cd /chemin/vers/projet-existant     # working tree PROPRE (commit/stash avant)
 #   (vécu : 11 README imbriqués perdus, dont .claude/skills/README.md — l'inventaire des skills)
 rsync -av --ignore-existing \
   --exclude='/EXAMPLES/' --exclude='/test/' --exclude='/.github/' \
-  --exclude='/plugins/' --exclude='/.claude-plugin/' \
+  --exclude='/plugins/' --exclude='/.claude-plugin/' --exclude='/statusline/' \
   --exclude='/.git' --exclude='/README.md' --exclude='/.env.example' \
   /chemin/vers/template/ .
 # (Recommandé) Dépose MAINTENANT tes matériaux — le skill les ingère :
